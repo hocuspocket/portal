@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Hocus Pocket tape player</title>
+<style>
+body { margin: 16px; font: 16px system-ui, sans-serif; }
+.games { display: flex; flex-wrap: wrap; gap: 16px; }
+section { width: 320px; }
+canvas { display: block; width: 320px; height: 240px; image-rendering: pixelated; }
+button { margin: 4px 2px; padding: 8px; touch-action: none; }
+</style>
+<h1>Hocus Pocket tape player</h1>
+<p>Built with AI, using OpenAI GPT-6 in Codex. Touch a game or focus it and press a game key to play.</p>
+<p>Arrows or WASD move. J or Z is A. K or X is B. Enter starts. The buttons also work by touch.</p>
+<div class="games">
+<section><h2>Scarf Trick</h2><canvas id="scarf" width="320" height="240" aria-label="Play Scarf Trick"></canvas>
+<div id="scarf-pad"><button data-btn="left">Left</button><button data-btn="right">Right</button><button data-btn="a">A</button><button data-btn="b">B</button><button data-btn="start">Start</button></div>
+<button id="scarf-pause">Pause</button><button id="scarf-resume">Resume</button><p id="scarf-status">Tape</p></section>
+<section><h2>Curtain Call</h2><canvas id="curtain" width="320" height="240" aria-label="Play Curtain Call"></canvas>
+<div id="curtain-pad"><button data-btn="left">Left</button><button data-btn="right">Right</button><button data-btn="a">A</button><button data-btn="b">B</button><button data-btn="start">Start</button></div>
+<button id="curtain-pause">Pause</button><button id="curtain-resume">Resume</button><p id="curtain-status">Tape</p></section>
+<section><h2>Scarf Trick, quarter speed</h2><canvas id="slow" width="320" height="240" aria-label="Play Scarf Trick from the slow tape"></canvas>
+<button id="slow-pause">Pause</button><button id="slow-resume">Resume</button><p id="slow-status">Tape</p></section>
+</div>
+<script src="tape-player.js"></script>
+<script>
+window.players = {};
+[['scarf', 'scarf-trick', 1], ['curtain', 'curtain-call', 1], ['slow', 'scarf-trick', 0.25]].forEach(function (entry) {
+  const name = entry[0], status = document.getElementById(name + '-status');
+  let live = false;
+  const player = HocusPlayer.mount(document.getElementById(name), entry[1], {
+    rate: entry[2], pad: document.getElementById(name + '-pad'),
+    onTakeOver: function () { live = true; status.textContent = 'Your game'; },
+    onTick: function (n) { if (!live) status.textContent = 'Tape tick ' + n; }
+  });
+  players[name] = player;
+  document.getElementById(name + '-pause').onclick = function () { player.pause(); };
+  document.getElementById(name + '-resume').onclick = function () { player.resume(); };
+});
+</script>
+</html>
