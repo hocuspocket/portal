@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eeeee3">
+<meta name="description" content="Hocus Pocket: an open pocket console. Play the games, see what made them, and make one of your own.">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/AzeretMono.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+<title>Hocus Pocket / The bench sheet</title>
+</head>
+<body>
+<a class="skip" href="#featured">Skip to the game</a>
+<div class="sheet">
+<header>
+  <div class="topline"><span>OPEN POCKET CONSOLE / ESP32-S3</span><nav aria-label="Page"><a href="#games">Games</a><a href="#make">Make one</a><a href="#credits">Credits</a></nav></div>
+  <div class="masthead"><h1>HOCUS <br>POCKET<span class="registration" aria-hidden="true">+</span></h1><div class="intro"><span class="stamp">THE BENCH SHEET</span><p>Games made with AI.<br>People show their working.</p><p class="small">One game file.<br>Browser and pocket console.</p></div></div>
+</header>
+<main>
+<section class="featured" id="featured" aria-labelledby="scarf-title">
+  <div class="figure-heading"><span class="fig">FIG. 1</span><h2 id="scarf-title" data-title="scarf"></h2><span class="scale">SCREEN / <span id="scale">2:1</span> PIXELS</span></div>
+  <div class="hero-grid">
+    <div class="game-area" id="scarf-area">
+      <div class="screen-frame"><canvas id="scarf" width="320" height="240" aria-label="Play featured game" aria-describedby="scarf-keys"></canvas></div>
+      <div class="game-line"><span class="status" id="scarf-status" role="status">TAPE PLAYING</span><span class="tick" id="tick" aria-hidden="true">TICK 00000</span></div>
+      <div class="actions"><button id="scarf-play" class="primary">Play</button><button id="scarf-pause">Pause</button><a href="https://github.com/hocuspocket/starter-esp32-s3">Fork on GitHub</a></div>
+      <div id="scarf-pad" class="touch-pad" aria-label="Featured game controls"></div>
+      <p class="keys" id="scarf-keys">Arrows / WASD: steer. J / Z or Enter: Start.<br> Esc: leave the game controls.</p>
+      <p class="install">Install: not available yet. No firmware release.</p>
+    </div>
+    <aside class="bench-notes">
+      <div class="note"><span class="label">TAKE IT FROM HERE</span><p class="tagline" data-tagline="scarf"></p><p>Touch the screen, or focus it and press a game key. The tape stops. You carry on from that frame.</p><p class="byline" data-credit="scarf"></p></div>
+      <figure class="hardware">
+        <figcaption><span class="fig">FIG. 2</span> THE POCKET CONSOLE</figcaption>
+        <svg class="console-drawing" viewBox="0 0 310 290" role="img" aria-labelledby="hardware-title hardware-desc">
+          <title id="hardware-title">Pocket console with the same game on its screen</title>
+          <desc id="hardware-desc">A schematic case, with a D-pad on the left, D above, C left, B right and A below on the right. Select and Start sit between them.</desc>
+          <g fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M3 145h304M155 2v286" stroke-dasharray="4 5" opacity=".3"/>
+            <rect x="27" y="18" width="256" height="254" rx="18" fill="var(--paper)"/>
+            <rect x="40" y="32" width="230" height="176" rx="3"/>
+            <path d="M35 8h240M35 4v8M275 4v8"/>
+            <path d="M288 38h17M288 199h17M299 38v161"/>
+          </g>
+          <image id="console-screen" x="47.48" y="39.36" width="215.04" height="161.28" style="image-rendering:pixelated"/>
+          <g fill="var(--paper)" stroke="currentColor">
+            <path d="M64 217h15v12h12v15H79v12H64v-12H52v-15h12z"/>
+            <circle cx="233" cy="219" r="9"/><circle cx="213" cy="237" r="9"/><circle cx="253" cy="237" r="9"/><circle cx="233" cy="255" r="9"/>
+            <rect x="116" y="241" width="25" height="6" rx="3"/><rect x="156" y="241" width="25" height="6" rx="3"/>
+            <path d="M136 217v12m6-12v12m6-12v12m6-12v12m6-12v12"/>
+          </g>
+          <g fill="currentColor" text-anchor="middle" font-family="Azeret" font-size="9"><text x="233" y="222">D</text><text x="213" y="240">C</text><text x="253" y="240">B</text><text x="233" y="258">A</text><text x="128" y="260" font-size="6">SELECT</text><text x="169" y="260" font-size="6">START</text></g>
+        </svg>
+        <p class="hardware-note">2.8-inch screen / 320 × 240 pixels<br>Screen drawn at nominal physical size.<br>Case outline only: dimensions unrecorded.</p>
+        <a class="source-link" href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/firmware/README.md">Board notes and button wiring</a>
+      </figure>
+    </aside>
+  </div>
+</section>
+<div class="lower-grid" id="games">
+<section class="second-game" aria-labelledby="curtain-title">
+  <div class="figure-heading"><span class="fig">FIG. 3</span><h2 id="curtain-title" data-title="curtain"></h2></div>
+  <p data-tagline="curtain"></p>
+  <div class="small-screen"><canvas id="curtain" width="320" height="240" aria-label="Play second game" aria-describedby="curtain-keys"></canvas></div>
+  <p id="curtain-status" class="status" role="status">TAPE / QUARTER SPEED</p>
+  <div class="actions"><button id="curtain-play" class="primary">Play</button><button id="curtain-pause">Pause</button><a href="https://github.com/hocuspocket/starter-esp32-s3">Fork on GitHub</a></div>
+  <div id="curtain-pad" class="touch-pad" aria-label="Second game controls"></div>
+  <p id="curtain-keys" class="keys">Left / Right: move. J / Z: launch. K / X: fast. Enter: Start. Esc: leave controls.</p>
+  <p class="byline" data-credit="curtain"></p>
+  <p class="install">Install: not available yet.<br>No firmware release.</p>
+</section>
+<section id="credits" class="credits" aria-labelledby="credits-heading">
+  <div class="section-heading"><span class="label">BUILD LOG</span><h2 id="credits-heading">Made with.</h2></div>
+  <p>AI models wrote much of the code, the documents and the games. People decide what gets made, test it and answer for it. We are proud to show both.</p>
+  <div class="build-log" role="table" aria-label="Game credits from cart.json">
+    <div class="log-row log-head" role="row"><span role="columnheader">GAME</span><span role="columnheader">MODEL / TOOL</span><span role="columnheader">DIRECTED BY / LICENCE</span></div>
+    <div id="credit-rows" role="rowgroup"></div>
+  </div>
+  <a class="source-link" href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/CREDITS.md">Read the full credits</a>
+  <div class="catalogue"><span class="stamp">NOT OPEN YET</span><h3>The catalogue.</h3><p>These are the starter's two games. The catalogue is not open yet.</p></div>
+</section>
+</div>
+<section class="make" id="make" aria-labelledby="make-title">
+  <div class="section-heading"><span class="label">PROCEDURE</span><h2 id="make-title">Make one.</h2><span class="margin-note">Start with the Spellbook.</span></div>
+  <ol class="procedure">
+    <li><span class="step">01</span><a href="https://github.com/hocuspocket/starter-esp32-s3">Fork the starter</a><p>Make your own copy of the ESP32-S3 starter. From its root:</p><code>npm install</code></li>
+    <li><span class="step">02</span><a href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/spellbook/SPELLBOOK.md">Open it in an AI agent</a><p>Give the agent the Spellbook. Make a game, check it, then play it.</p><code>npm test<br>npm start</code></li>
+    <li><span class="step">03</span><a href="https://github.com/hocuspocket/starter-esp32-s3#make-your-own-game">Share your repository</a><p>Choose your game's licence. Share your GitHub link. Portal listings are not open yet.</p><a class="source-link" href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/AGENTS.md">Read the agent instructions</a></li>
+  </ol>
+</section>
+</main>
+<footer>
+  <p class="footer-note">An open pocket console.<br>A game is one JavaScript file.<br><a href="https://github.com/hocuspocket/starter-esp32-s3">View the starter on GitHub</a></p>
+  <dl class="title-block"><div class="project-cell"><dt>PROJECT</dt><dd>HOCUS POCKET</dd></div><div><dt>SHEET</dt><dd>BENCH / FRONT PAGE</dd></div><div><dt>DRAWN BY</dt><dd>Codex, from the owner's brief</dd></div><div><dt>MADE WITH</dt><dd>OpenAI GPT-6</dd></div><div><dt>LICENCE</dt><dd><a href="https://github.com/hocuspocket/starter-esp32-s3#licence">Starter licence notes</a></dd></div></dl>
+</footer>
+</div>
+<script src="../shared/tape-player.js"></script>
+<script src="bench.js"></script>
+</body>
+</html>

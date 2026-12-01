@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Tonight's bill at Hocus Pocket. Play the games, meet their makers, and make one of your own.">
+  <title>Hocus Pocket | Tonight's bill</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#bill">Skip to the games</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="wordmark" href="#bill" aria-label="Hocus Pocket, tonight's bill">HOCUS POCKET</a>
+      <p>An open pocket console.<br> Games made with AI.</p>
+      <a class="nav-link" href="#make">Make one</a>
+    </header>
+    <main id="bill">
+      <div class="bill-heading"><span class="rule"></span><p>Tonight's bill</p><span class="rule"></span></div>
+      <article class="feature" id="scarf-article">
+        <div class="feature-title">
+          <p class="eyebrow">Now playing</p>
+          <h1 data-cart="scarf" data-field="title"></h1>
+          <p class="tagline" data-cart="scarf" data-field="tagline"></p>
+        </div>
+        <div class="stage">
+          <div class="stage-top"><span>Take the stage</span><span>Touch or click to play</span></div>
+          <canvas id="scarf" width="320" height="240" aria-label="Featured game" aria-describedby="scarf-help"></canvas>
+          <div class="play-row">
+            <p class="status" id="scarf-status" role="status">Playing the tape</p>
+            <button class="play" id="scarf-play">Play</button>
+            <button class="text-button" id="scarf-pause">Pause</button>
+          </div>
+          <div class="pad" id="scarf-pad" aria-label="Featured game controls"></div>
+          <p class="help" id="scarf-help">Arrows or WASD move. J / Z: A. K / X: B. L / C: C. ; / V: D. Enter: Start. Backspace: Select. Escape leaves the screen.</p>
+        </div>
+        <div class="feature-notes">
+          <dl class="credits" id="scarf-credits"></dl>
+          <div class="game-links"><a href="https://github.com/hocuspocket/starter-esp32-s3">Fork on GitHub</a><p>Install is not available yet.<br>No firmware release exists.</p></div>
+          <figure class="prop">
+            <div class="console" role="img" aria-label="Hocus Pocket console illustration, with a D-pad, D above C and B, A below, Select and Start">
+              <div class="console-name">HOCUS POCKET</div>
+              <img id="mirror" width="320" height="240" alt="" aria-hidden="true">
+              <div class="console-controls" aria-hidden="true">
+                <div class="dpad-shape"></div>
+                <div class="pill-pair"><span>Select</span><span>Start</span></div>
+                <div class="face-buttons"><i class="d">D</i><i class="c">C</i><i class="b">B</i><i class="a">A</i></div>
+              </div>
+            </div>
+            <figcaption>The same game, in your hand.<br>2.8 inch screen. Case shown as an illustration.</figcaption>
+          </figure>
+        </div>
+      </article>
+      <article class="second" id="curtain-article">
+        <div class="second-heading"><p class="eyebrow">Also on the bill</p><h2 data-cart="curtain" data-field="title"></h2><p class="tagline" data-cart="curtain" data-field="tagline"></p></div>
+        <div class="second-stage">
+          <canvas id="curtain" width="320" height="240" aria-label="Second game" aria-describedby="curtain-help"></canvas>
+          <div class="play-row"><p class="status" id="curtain-status" role="status">Playing the tape</p><button class="play" id="curtain-play">Play</button><button class="text-button" id="curtain-pause">Pause</button></div>
+          <div class="pad" id="curtain-pad" aria-label="Second game controls"></div>
+          <p class="help" id="curtain-help">Arrows or WASD move. J / Z: A. K / X: B. L / C: C. ; / V: D. Enter: Start. Backspace: Select. Escape leaves the screen.</p>
+        </div>
+        <div class="second-notes"><dl class="credits" id="curtain-credits"></dl><div class="game-links"><a href="https://github.com/hocuspocket/starter-esp32-s3">Fork on GitHub</a><p>Install is not available yet.<br>No firmware release exists.</p></div></div>
+      </article>
+      <aside class="catalogue"><span class="eyebrow">The catalogue</span><p>Not open yet. These are the two games in the starter.</p></aside>
+      <section class="make" id="make">
+        <div><p class="eyebrow">Your turn</p><h2>MAKE ONE</h2><p>One game file.<br>A browser and a pocket console.</p></div>
+        <ol>
+          <li><a href="https://github.com/hocuspocket/starter-esp32-s3/fork">Fork the starter</a><p>Start with the ESP32-S3 repository.</p></li>
+          <li><a href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/spellbook/SPELLBOOK.md">Open it in an AI agent with the Spellbook</a><p>The console, the language and the checks, in one file.</p></li>
+          <li><a href="https://github.com/hocuspocket/starter-esp32-s3#make-your-own-game">Share the repository</a><p>Share your GitHub link. Portal listings are not open yet.</p></li>
+        </ol>
+      </section>
+      <section class="colophon" aria-labelledby="made-title"><h2 id="made-title">How it is made</h2><div><p>AI models wrote much of the code, the documents and the games. People decide what gets made, test it and answer for it. We are proud to say what made it.</p><a href="https://github.com/hocuspocket/starter-esp32-s3/blob/main/CREDITS.md">Read the credits</a><p class="page-credit">This playbill was made with OpenAI GPT-6 in Codex.</p></div></section>
+    </main>
+    <footer><span>HOCUS POCKET</span><span>An open pocket console</span><a href="https://github.com/hocuspocket/starter-esp32-s3">The starter on GitHub</a></footer>
+  </div>
+  <noscript><p>This bill needs JavaScript to load the game titles, credits and players. <a href="https://github.com/hocuspocket/starter-esp32-s3">Visit the starter on GitHub.</a></p></noscript>
+  <script src="../shared/tape-player.js"></script>
+  <script src="playbill.js"></script>
+</body>
+</html>

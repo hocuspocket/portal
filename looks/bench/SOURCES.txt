@@ -1,0 +1,39 @@
+Bench look source notes
+
+Built by Codex with OpenAI GPT-6, from the owner's brief.
+
+Azeret Mono font, fetched 2026-12-01 from Google Fonts:
+https://github.com/google/fonts/tree/main/ofl/azeretmono
+https://raw.githubusercontent.com/google/fonts/main/ofl/azeretmono/AzeretMono%5Bwght%5D.ttf
+https://raw.githubusercontent.com/google/fonts/main/ofl/azeretmono/OFL.txt
+The licence says: "This Font Software is licensed under the SIL Open Font License, Version 1.1."
+The font and its unmodified licence are in fonts/.
+
+Game names, taglines, authors, model and tool credits, and licences are read
+at run time from HocusPlayer.cart. The bundled cart data comes from the
+starter's games/scarf-trick/cart.json and games/curtain-call/cart.json.
+
+Console source: starter firmware/README.md, Two boards and MCP23017 button pad.
+The LCDWIKI ES3N28P screen has a 2.8-inch diagonal and 320 by 240 pixels in
+landscape. Its drawing uses a 215.04 by 161.28 CSS pixel screen, derived
+from that diagonal and aspect ratio at 96 CSS pixels per inch. Physical
+size depends on browser zoom and display calibration. Case dimensions
+are unrecorded, so its outline is schematic and has no dimension figures.
+The mirror is an SVG image of the featured canvas, updated on each tick.
+Both playable canvases use whole-number scales.
+
+Commands and author procedure: starter AGENTS.md and README.md.
+AI responsibility passage: starter CREDITS.md and README.md.
+Portal scope and look: whitepapers/04-portal.md, lines 15 to 54, and plan
+section 15. This is a local design study; the shared player vendors games
+for comparison. The intended portal keeps no games.
+
+Player workaround: Tab navigates the page rather than sending Select.
+Backspace remains Select. Escape pauses and moves focus to the Pause button.
+Continue calls resume as well as takeOver, since takeOver is a one-time action.
+
+First-second limitation: both shared tapes first press a button at tick 90.
+At the required normal speed, FIG. 1 shows the game's title for about
+1.5 seconds, then the recorded gameplay. HocusPlayer has no seek or initial
+tick API. The page starts its tape immediately but cannot skip that lead-in
+through the documented API. The shared player and its tapes are unchanged.

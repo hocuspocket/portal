@@ -1,0 +1,12 @@
+Fetched from Google Fonts on 2026-12-01.
+
+Anton:
+https://github.com/google/fonts/tree/main/ofl/anton
+https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+Licence: Anton-OFL.txt. "SIL OPEN FONT LICENSE Version 1.1"
+
+Libre Caslon Text, regular and italic variable fonts:
+https://github.com/google/fonts/tree/main/ofl/librecaslontext
+https://raw.githubusercontent.com/google/fonts/main/ofl/librecaslontext/LibreCaslonText%5Bwght%5D.ttf
+https://raw.githubusercontent.com/google/fonts/main/ofl/librecaslontext/LibreCaslonText-Italic%5Bwght%5D.ttf
+Licence: LibreCaslonText-OFL.txt. "SIL OPEN FONT LICENSE Version 1.1"
