@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 looks_dir="$(cd "$(dirname "$0")/.." && pwd)"
-starter_dir="${HOCUS_STARTER:-/home/komsky/.openclaw/workspace/hocuspocket/hocuspocket}"
+starter_dir="${HOCUS_STARTER:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)/hocuspocket}"
 python3 - "$starter_dir" "$looks_dir" <<'PY'
 import hashlib, pathlib, shutil, sys
 src, dst = map(pathlib.Path, sys.argv[1:])

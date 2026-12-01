@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const assert = require('assert/strict');
-const { chromium } = require('/home/komsky/.openclaw/workspace/hocuspocket/hocuspocket/node_modules/playwright');
+const { chromium } = require(require('path').join(process.env.HOCUS_STARTER || require('path').resolve(__dirname, '../../../hocuspocket'), 'node_modules/playwright'));
 const url = process.argv[2] || 'http://localhost:8137/shared/demo.html';
 (async () => {
   const browser = await chromium.launch({ headless: true });

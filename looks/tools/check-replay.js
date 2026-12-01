@@ -3,7 +3,7 @@
 const assert = require('assert/strict');
 const fs = require('fs');
 const path = require('path');
-const starter = process.env.HOCUS_STARTER || '/home/komsky/.openclaw/workspace/hocuspocket/hocuspocket';
+const starter = process.env.HOCUS_STARTER || path.resolve(__dirname, '../../../hocuspocket');
 const { chromium } = require(path.join(starter, 'node_modules/playwright'));
 const SG = require(path.join(starter, 'tools/sim-common.js'));
 const url = process.argv[2] || 'http://localhost:8137/shared/demo.html';

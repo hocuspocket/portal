@@ -3,7 +3,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { chromium } = require('/home/komsky/.openclaw/workspace/hocuspocket/hocuspocket/node_modules/playwright');
+const { chromium } = require(require('path').join(process.env.HOCUS_STARTER || require('path').resolve(__dirname, '../../../hocuspocket'), 'node_modules/playwright'));
 const args = process.argv.slice(2), url = args[0];
 if (!url || !/^https?:\/\//.test(url)) { console.error('usage: node tools/check-look.js <url> [--out <dir>]'); process.exit(1); }
 const outIndex = args.indexOf('--out');
