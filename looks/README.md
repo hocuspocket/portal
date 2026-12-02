@@ -1,5 +1,7 @@
 # The three looks: shared tape player
 
+**Chosen on 2026-12-02: Console** (`console/`). The portal is built in that style. Playbill and Bench sheet stay here as the record of what was offered.
+
 This groundwork was built with OpenAI GPT-6 in Codex. The games keep their original `made_with` credits in `cart.json`. These local pages help the owner choose a look. The real portal will fetch game source from GitHub at a pinned commit and keep no game.
 
 Run these commands from `looks/`:
