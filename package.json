@@ -1,0 +1,14 @@
+{
+  "name": "hocuspocket-portal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Hocus Pocket portal and its release checks.",
+  "scripts": {
+    "build": "bash tools/build-release.sh",
+    "test": "node --test tools/check-release.test.js && node tools/check-reproducible.js",
+    "test:browser": "node tools/check-browser.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

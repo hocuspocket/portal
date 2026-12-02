@@ -4,7 +4,7 @@
 
 This groundwork was built with OpenAI GPT-6 in Codex. The games keep their original `made_with` credits in `cart.json`. These local pages help the owner choose a look. The real portal will fetch game source from GitHub at a pinned commit and keep no game.
 
-Run these commands from `looks/`:
+First run `npm ci --ignore-scripts` and `npx --no-install playwright install chromium` from the portal root. Then run these commands from `looks/`:
 
 ```sh
 bash tools/sync-vendor.sh
@@ -88,3 +88,5 @@ Each mount runs the unchanged shim and game scripts inside a fresh function scop
 This scope separates trusted first-party games. It is not a security boundary for other people's source. The separate-domain sandbox in plan step 2.10 remains later work.
 
 The replay check runs the player at rate 240. It compares every sampled pixel hash and the full pixel roll with each starter golden, using the shim's FNV-1a framebuffer hash. The goldens sample every tenth tick and do not hold the final tick itself. The check also runs the starter's own `sim-common.js` to the last tick and compares that framebuffer hash and every canvas RGBA byte. It checks that no audio context was made during the tape. It writes no file into the starter.
+
+The browser checks use the portal package, not the starter's `node_modules`. Sync also copies `sim-common.js`, its shim, game sources, tapes, golden files and font table into `tools/vendor/`, with licences and a SHA-256 source record. These test files stay out of the site. See [the release commands](../README.md) to test the exact archive.

@@ -3,8 +3,8 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const starter = process.env.HOCUS_STARTER || path.resolve(__dirname, '../../../hocuspocket');
-const { chromium } = require(path.join(starter, 'node_modules/playwright'));
+
+const { chromium } = require('playwright');
 const args = process.argv.slice(2), url = args[0];
 if (!url || !/^https?:\/\//.test(url)) { console.error('usage: node tools/check-look.js <url> [--out <dir>]'); process.exit(1); }
 const outIndex = args.indexOf('--out');
