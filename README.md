@@ -40,4 +40,4 @@ https://github.com/hocuspocket/portal/releases/download/<tag>/portal.tar.gz
 https://github.com/hocuspocket/portal/releases/download/<tag>/portal.sigstore.json
 ```
 
-The deployer must verify the signed record against the expected repository and workflow before trusting the manifest or archive. The local archive check verifies their contents, not their signature. The release workflow has not yet run on GitHub.
+The deployer must verify the signed record against the expected repository and workflow before trusting the manifest or archive. The local archive check verifies their contents, not their signature.
