@@ -1,0 +1,43 @@
+name: Watch production
+# A failed scheduled run emails the person who last set the schedule. That
+# email is the alert, so the quick check runs often and the slow one hourly.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *' # the served files, the redirect and the headers
+    - cron: '12 * * * *' # the same, and the page in a browser
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portal-watch-production
+  cancel-in-progress: false
+jobs:
+  files:
+    if: github.event.schedule != '12 * * * *'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node tools/watch-production.js --no-browser
+
+  browser:
+    if: github.event.schedule == '12 * * * *' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node tools/watch-production.js

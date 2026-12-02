@@ -41,3 +41,24 @@ https://github.com/hocuspocket/portal/releases/download/<tag>/portal.sigstore.js
 ```
 
 The deployer must verify the signed record against the expected repository and workflow before trusting the manifest or archive. The local archive check verifies their contents, not their signature.
+
+## Watching production
+
+`node tools/watch-production.js` checks `https://hocuspocket.com` against the latest plain manifest download from `hocuspocket/portal`. It reads every listed file and `/`, compares SHA-256, checks the HTTP redirect, response headers and a missing path, then runs the same replay, player and page checks as `npm run test:browser`. The page checks reject console errors and requests to another origin. These checks use the pinned Playwright and Chromium. Install them with the commands above.
+
+```sh
+node tools/watch-production.js
+node tools/watch-production.js --no-browser
+node tools/watch-production.js --base https://hocuspocket.com --repo hocuspocket/portal
+npm run test:browser -- --base https://hocuspocket.com
+```
+
+The command exits 0 on success and 1 on failure. Each check prints a line. The last line is JSON with `ok`, `latest`, `served`, `pending` and `checks`. `--no-browser` runs only the file and HTTP checks and sets `browserSkipped`. A difference fails unless the latest release is less than 20 minutes old and every file of the previous published release, plus `/`, matches production. That case passes with `update pending`. Drafts and prereleases do not count. Release sequence gaps are allowed. The command reads the public GitHub API without a token only when files differ. A failed download or API request fails the check. It does not verify signatures; the House does that before serving a release.
+
+`.github/workflows/watch.yml` runs the file and header checks every 15 minutes (minutes 7, 22, 37 and 52 UTC) and the whole check, browser included, once an hour, and allows a manual run from Actions. It has only `contents: read` and publishes nothing. `npm test` covers the watcher with local servers and makes no outside request.
+
+A failed scheduled run is the alert: GitHub emails it. The mail goes to one person, and owning the repository does not make you that person. GitHub sends it to "the user who initially created the workflow"; whoever later edits the cron line takes over, as does whoever switches a disabled workflow back on. That person needs email for failed Actions runs switched on in their own notification settings. Source: [Notifications for workflow runs](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs), read 2026-12-02.
+
+GitHub can delay or drop scheduled runs, and it stops a public repository's schedules when "no repository activity has occurred in 60 days". Nothing alerts while the schedule is off. Source: [Events that trigger workflows, schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), read 2026-12-02.
+
+The same command runs anywhere with the Node version in `.nvmrc`: `npm ci --ignore-scripts`, then `node tools/watch-production.js --no-browser`. It needs no token.

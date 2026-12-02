@@ -7,8 +7,11 @@ const http = require('node:http');
 const { spawn } = require('node:child_process');
 const { checkRelease } = require('./check-release');
 (async () => {
-  if (process.argv.length !== 3) throw new Error('Usage: npm run test:browser -- <release folder>');
-  const { files } = checkRelease(process.argv[2]);
+  const remote = process.argv[2] === '--base' && process.argv.length === 4;
+  if (!remote && process.argv.length !== 3) throw new Error('Usage: npm run test:browser -- <release folder> | --base <URL>');
+  const files = remote ? new Map() : checkRelease(process.argv[2]).files;
+  let base = remote ? new URL(process.argv[3]).href.replace(/\/$/, '') : null;
+  if (remote && !/^https?:\/\//.test(base)) throw new Error('Base must use HTTP or HTTPS');
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hocus-browser-'));
   let server;
   try {
@@ -18,17 +21,19 @@ const { checkRelease } = require('./check-release');
       fs.writeFileSync(target, bytes);
     }
     const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.json': 'application/json' };
-    server = http.createServer((req, res) => {
-      try {
-        let name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1);
-        if (!name || name.endsWith('/')) name += 'index.html';
-        if (!files.has(name)) { res.writeHead(404).end('Not found'); return; }
-        res.setHeader('Content-Type', mime[path.extname(name)] || 'application/octet-stream');
-        res.end(fs.readFileSync(path.join(scratch, name)));
-      } catch { res.writeHead(400).end('Bad request'); }
-    });
-    await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
-    const base = 'http://127.0.0.1:' + server.address().port;
+    if (!remote) {
+      server = http.createServer((req, res) => {
+        try {
+          let name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1);
+          if (!name || name.endsWith('/')) name += 'index.html';
+          if (!files.has(name)) { res.writeHead(404).end('Not found'); return; }
+          res.setHeader('Content-Type', mime[path.extname(name)] || 'application/octet-stream');
+          res.end(fs.readFileSync(path.join(scratch, name)));
+        } catch { res.writeHead(400).end('Bad request'); }
+      });
+      await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+      base = 'http://127.0.0.1:' + server.address().port;
+    }
     for (const [check, page, extra] of [
       ['check-replay.js', '/shared/demo.html', []],
       ['check-player.js', '/shared/demo.html', []],
@@ -41,7 +46,7 @@ const { checkRelease } = require('./check-release');
         child.on('exit', code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error(check + ' exited ' + code)); });
       });
     }
-    console.log('ok browser checks used the verified release archive');
+    console.log(remote ? 'ok browser checks used ' + base : 'ok browser checks used the verified release archive');
   } finally {
     if (server) await new Promise(resolve => server.close(resolve));
     fs.rmSync(scratch, { recursive: true, force: true });
