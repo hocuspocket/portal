@@ -80,6 +80,10 @@ jobs:
 
   release:
     needs: [build, test]
+    # A manual run on another branch builds and tests but publishes nothing.
+    # The House accepts only what main signed, and a release it must refuse
+    # would sit in front of the good ones as "latest".
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

@@ -24,7 +24,7 @@ The checks use the portal's own pinned Playwright dependency. `looks/tools/sync-
 
 ## Releases
 
-A push to `main`, or a manual workflow run, builds, tests and publishes `r<run number>`. The build and test jobs have read access. Only the release job can sign and publish. It checks both build hashes, signs both files in one attestation, and publishes exactly these files:
+A push to `main`, or a manual workflow run on `main`, builds, tests and publishes `r<run number>`. A manual run on another branch builds and tests but publishes nothing. The build and test jobs have read access. Only the release job can sign and publish. It checks both build hashes, signs both files in one attestation, and publishes exactly these files:
 
 - `portal.tar.gz`: the site, with relative paths and fixed times and ownership.
 - `manifest.json`: the release identity, archive hash and every file hash.
