@@ -8,7 +8,7 @@
  * written down. No request reaches the network. */
 const path = require('node:path');
 const { gzipSync } = require('node:zlib');
-const { PORTAL, PLAY, FRAME_POLICY, HEADERS } = require('./headers');
+const { PORTAL, PLAY, HEADERS } = require('./headers');
 const RAW = 'https://raw.githubusercontent.com';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8' };
@@ -69,4 +69,4 @@ function observe(context) {
   return log;
 }
 
-module.exports = { serve, observe, SLOW_4G, PORTAL, PLAY, RAW, HEADERS, FRAME_POLICY };
+module.exports = { serve, observe, SLOW_4G, PORTAL, PLAY, RAW };

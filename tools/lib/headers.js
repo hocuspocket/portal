@@ -20,4 +20,4 @@ const HEADERS = {
   play: { 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'origin-agent-cluster': '?1',
     'content-security-policy': FRAME_POLICY + '; sandbox allow-scripts; frame-ancestors ' + PORTAL }
 };
-module.exports = { PORTAL, PLAY, FRAME_POLICY, HEADERS };
+module.exports = { PORTAL, PLAY, HEADERS };

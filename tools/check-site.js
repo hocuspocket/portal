@@ -352,7 +352,7 @@ async function sealed(browser, scratch) {
     const urls = page.frames().map(f => f.url());
     assert(!urls.some(url => url.includes('evil.example')), 'the frame never shows another site: ' + urls.join(', '));
     assert.deepEqual(log.outside, [], 'the navigation made no request');
-    assert.equal(await page.locator('#featured iframe').getAttribute('src').catch(() => null) ?? PLAY + '/frame.html', PLAY + '/frame.html');
+    assert.equal(await page.locator('#featured iframe').getAttribute('src'), PLAY + '/frame.html', 'the frame element still names the player');
     console.log('ok hostile game, part two: asked to navigate itself away, no request left and no other site was shown (frames now: ' + urls.join(', ') + ')');
   } finally { await shut(context); udp.close(); }
 }
