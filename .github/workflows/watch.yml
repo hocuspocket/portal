@@ -3,8 +3,8 @@ name: Watch production
 # email is the alert, so the quick check runs often and the slow one hourly.
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *' # the served files, the redirect and the headers
-    - cron: '12 * * * *' # the same, and the page in a browser
+    - cron: '9,24,39,54 * * * *' # the served files, the redirect and the headers
+    - cron: '14 * * * *' # the same, and the page in a browser
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   files:
-    if: github.event.schedule != '12 * * * *'
+    if: github.event.schedule != '14 * * * *'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,7 +27,7 @@ jobs:
       - run: node tools/watch-production.js --no-browser
 
   browser:
-    if: github.event.schedule == '12 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '14 * * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
