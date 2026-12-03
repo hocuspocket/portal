@@ -144,6 +144,12 @@ function checkResources(files) {
 // The portal hosts no game. An archive that carries the pin (games.json) may hold
 // none of the pinned files, and a game's folder holds its page and nothing else.
 function checkGames(files) {
+  for (const name of files.keys()) {
+    const inside = /^games\/[^/]+\/(.+)$/.exec(name);
+    need(!inside || inside[1] === 'index.html', name + ': a game folder holds its page and nothing else');
+  }
+  // A release with a player plays games, so it must say which ones.
+  need(files.has('games.json') || ![...files.keys()].some(name => name.startsWith('player/')), 'A release with a player needs games.json');
   if (!files.has('games.json')) return 0;
   const pin = JSON.parse(files.get('games.json').toString('utf8'));
   need(object(pin) && object(pin.games) && Object.keys(pin.games).length > 0, 'games.json: games must list at least one game');
@@ -161,8 +167,6 @@ function checkGames(files) {
   for (const [name, bytes] of files) {
     const game = pinned.get(sha256(bytes));
     need(!game, name + ': the archive carries a game file (' + game + ')');
-    const inside = /^games\/[^/]+\/(.+)$/.exec(name);
-    need(!inside || inside[1] === 'index.html', name + ': a game folder holds its page and nothing else');
   }
   return Object.keys(pin.games).length;
 }

@@ -136,3 +136,11 @@ for (const [label, pin] of [
   const dir = fixture(t, [...good, ['games.json', JSON.stringify(pin)]]);
   assert.throws(() => checkRelease(dir), /games\.json/);
 });
+test('a game folder holds its page even without games.json', t => {
+  const dir = fixture(t, [...good, ['games/', '', '5'], ['games/a/', '', '5'], ['games/a/game.js', 'x']]);
+  assert.throws(() => checkRelease(dir), /a game folder holds its page and nothing else/);
+});
+test('a release with a player needs games.json', t => {
+  const dir = fixture(t, [...good, ['player/', '', '5'], ['player/frame.html', '<p>frame</p>']]);
+  assert.throws(() => checkRelease(dir), /A release with a player needs games.json/);
+});

@@ -26,19 +26,20 @@ The font is a Latin subset of Commissioner as WOFF2 (107 KB, down from 729 KB), 
 1. The page fetches the game's files from `raw.githubusercontent.com` at the pinned commit.
 2. It checks each file's SHA-256 against `games.json`. A file that differs is never handed on, and the page says so.
 3. It hands the source to the player by message. The player is a frame from the other domain with `sandbox="allow-scripts"`: it has an origin of its own, no storage and no way to reach its parent.
-4. The player's policy allows its own script and stylesheet and no network at all. The page's policy lets it frame the player's domain and nothing else, so a game cannot send the frame anywhere.
+4. The player's policy allows its own script and stylesheet and no request to anywhere. The page's policy lets it frame the player's domain and nothing else, so a game cannot send the frame anywhere.
+5. Before a game runs, the player takes WebRTC away and refuses any child frame or HTML written as text. Chromium applies neither the policy nor the sandbox to WebRTC, and the hostile game below proved it: a STUN request left the frame until this step was added. A child frame would bring fresh copies, hence the rest.
 
 Can GitHub's raw host serve a starter whose commits have SHA-256 ids, to a page on another domain? One request on 2026-12-03 says yes (question V8 in the plan): the pinned 64-character commit answered 200 with `access-control-allow-origin: *` and `cache-control: max-age=300`, and the bytes matched the recorded hashes. A short id also answered 200, and an unknown one 404. One request cannot say how GitHub behaves under load or whether it will keep serving SHA-256 repositories this way.
 
 The House sends the sealing headers itself (`tools/lib/headers.js` is what the checks expect), so the player stays sealed whatever a release contains.
 
-`npm run test:browser` proves it on every build with a hostile game (`tools/fixtures/hostile-game.js`). That game tries fetch, XMLHttpRequest, an image, a beacon, a WebSocket, a frame of its own, `top.location`, its parent's page, `localStorage`, a cookie, a new window, and pointing the frame at another address. None works, and no request leaves for any host but the portal, the player's domain and GitHub's raw host.
+`npm run test:browser` proves it on every build with a hostile game (`tools/fixtures/hostile-game.js`). That game tries fetch, XMLHttpRequest, an image, a beacon, a WebSocket, WebRTC (a UDP listener on loopback is the witness), child frames made three ways, a frame of its own, `top.location`, its parent's page, `localStorage`, a cookie, a new window, and pointing the frame at another address. None works, and no request leaves for any host but the portal, the player's domain and GitHub's raw host.
 
 ### One limit, stated plainly
 
 A game that never returns from a tick cannot be stopped from outside by script. The page notices: the player sends a beat twice a second, and a frame silent for four seconds is removed with a message. That only helps if the page itself is still running, which depends on the browser giving the frame a process of its own.
 
-The player's domain asks for one with `Origin-Agent-Cluster: ?1`. Measured in the checks' Chromium: without that header the looping game froze the portal page; with it the page answered a click in under 200 ms and shut the frame. A browser that keeps the frame in the page's process will hang the tab until it offers to stop the script. The games listed today are first-party, and every one's tape is replayed to its end on every build. Running games in a Worker removes the limit and comes before games from other people are listed.
+The player's domain asks for one with `Origin-Agent-Cluster: ?1`. Measured in the checks' Chromium: without that header the looping game froze the portal page; with it the page answered a click in under 200 ms and shut the frame. A browser that keeps the frame in the page's process will hang the tab until it offers to stop the script. Chrome on Android isolates fewer sites than desktop Chrome, so a phone is where that is most likely. The games listed today are first-party, and every one's tape is replayed to its end on every build. Running games in a Worker, drawing to an OffscreenCanvas, removes this limit and makes the WebRTC step above unnecessary, since a Worker has no WebRTC and no DOM. It comes before games from other people are listed.
 
 ## Changing things
 
@@ -108,7 +109,7 @@ The command exits 0 on success and 1 on failure. Each check prints a line. The l
 
 `.github/workflows/watch.yml` runs the file and header checks every 15 minutes and the whole check, browser included, once an hour. It has only `contents: read` and publishes nothing. `npm test` covers the watcher with local servers and makes no outside request.
 
-Nothing in GitHub says when the watch stops running. The House's monitoring reads the newest finished run from GitHub's public API and raises an alert when it is more than thirty minutes old or failed (`watch-stale` in the infrastructure repository).
+Nothing in GitHub says when the watch stops running. The House's monitoring reads the newest finished run from GitHub's public API and raises an alert when it is more than forty-five minutes old (two missed runs) or failed (`watch-stale` in the infrastructure repository).
 
 Two things can start a run:
 

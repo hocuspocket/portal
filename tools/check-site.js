@@ -300,10 +300,10 @@ async function budget(browser, files) {
 }
 
 // A site built around the hostile fixture, as if that game had been listed and its hashes recorded.
-function hostileSite(scratch, mode) {
+function hostileSite(scratch, mode, rtcPort = 9) {
   const hostile = {
     'assets.js': Buffer.from('var HOSTILE_ASSETS = 1;\n'),
-    'game.js': Buffer.from(fs.readFileSync(path.join(__dirname, 'fixtures/hostile-game.js'), 'utf8').replace('"__MODE__"', JSON.stringify(mode))),
+    'game.js': Buffer.from(fs.readFileSync(path.join(__dirname, 'fixtures/hostile-game.js'), 'utf8').replace('"__MODE__"', JSON.stringify(mode)).replaceAll('__RTC_PORT__', String(rtcPort))),
     'tape.json': fs.readFileSync(path.join(vendor, 'games', pin.featured, 'tape.json')),
     'cart.json': fs.readFileSync(path.join(vendor, 'games', pin.featured, 'cart.json'))
   };
@@ -318,7 +318,11 @@ function hostileSite(scratch, mode) {
 
 async function sealed(browser, scratch) {
   // Part one: every way out, tried from inside the frame.
-  const site = hostileSite(scratch, 'escape');
+  // A UDP listener on loopback stands in for a STUN server: anything it receives left the frame.
+  const udp = require('node:dgram').createSocket('udp4'), heard = [];
+  udp.on('message', (bytes, from) => heard.push(from.address + ':' + from.port + ' ' + bytes.length + ' bytes'));
+  await new Promise(resolve => udp.bind(0, '127.0.0.1', resolve));
+  const site = hostileSite(scratch, 'escape', udp.address().port);
   const { context, page, log } = await open(browser, site.files, site.games);
   try {
     await page.goto(PORTAL + '/');
@@ -332,12 +336,14 @@ async function sealed(browser, scratch) {
       if (name === 'done') continue;
       assert(!/ANSWERED|STORED|OPENED|READ|SET/.test(String(result)), 'the hostile game got through with ' + name + ': ' + result);
     }
-    for (const name of ['fetch', 'xhr', 'beacon', 'socket', 'topLocation', 'parentRead', 'localStorage', 'cookie', 'open']) {
+    for (const name of ['fetch', 'xhr', 'beacon', 'socket', 'rtc', 'childAppend', 'childHTML', 'childRange', 'topLocation', 'parentRead', 'localStorage', 'cookie', 'open']) {
       assert.match(String(tried[name]), /^refused/, name + ' was not refused: ' + tried[name]);
     }
     assert.equal(page.url(), PORTAL + '/', 'the portal page was not moved');
     assert.equal(context.pages().length, 1, 'no window was opened');
     assert.deepEqual(log.outside, [], 'no request left for another host');
+    await page.waitForTimeout(1500);
+    assert.deepEqual(heard, [], 'WebRTC sent packets out of the frame');
     console.log('ok hostile game, part one: ' + Object.entries(tried).filter(([k]) => k !== 'done').map(([k, v]) => k + ' ' + v).join('; '));
 
     // Then it points the frame itself at another address. The page's own policy lets the frame show the player and nothing else.
@@ -348,7 +354,7 @@ async function sealed(browser, scratch) {
     assert.deepEqual(log.outside, [], 'the navigation made no request');
     assert.equal(await page.locator('#featured iframe').getAttribute('src').catch(() => null) ?? PLAY + '/frame.html', PLAY + '/frame.html');
     console.log('ok hostile game, part two: asked to navigate itself away, no request left and no other site was shown (frames now: ' + urls.join(', ') + ')');
-  } finally { await shut(context); }
+  } finally { await shut(context); udp.close(); }
 }
 
 // The hostile game spins for ever. The page must stay usable and shut the frame.

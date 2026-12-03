@@ -30,8 +30,56 @@ function checked(m) {
     sample: Number.isInteger(t.sample) && t.sample > 0 ? t.sample : 0, rate, proof: m.proof === true };
 }
 
+// WebRTC is the one way out the policies do not close: Chromium applies neither the
+// frame's Content-Security-Policy nor its sandbox to it (measured by the hostile game in
+// tools/check-site.js). No game needs it, so it is taken away before any game runs, in a
+// way the game cannot put back. A child frame would bring fresh copies, so none may load:
+// the policy refuses every source, and an empty child is removed as soon as it is added.
+const RTC = ['RTCPeerConnection', 'webkitRTCPeerConnection', 'RTCDataChannel', 'RTCSessionDescription',
+  'RTCIceCandidate', 'RTCRtpTransceiver', 'RTCRtpSender', 'RTCRtpReceiver', 'RTCDtlsTransport',
+  'RTCIceTransport', 'RTCSctpTransport', 'RTCCertificate', 'RTCEncodedAudioFrame', 'RTCEncodedVideoFrame'];
+function unplug() {
+  for (const name of RTC) Object.defineProperty(window, name, { value: undefined, writable: false, configurable: false });
+  for (const name of ['getUserMedia', 'getDisplayMedia']) {
+    if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices, name, { value: undefined, writable: false, configurable: false });
+  }
+  const sever = node => { if (node.nodeType === 1 && /^(IFRAME|FRAME|OBJECT|EMBED)$/.test(node.tagName)) node.remove(); else if (node.querySelectorAll) node.querySelectorAll('iframe,frame,object,embed').forEach(n => n.remove()); };
+  new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(sever))).observe(document, { childList: true, subtree: true });
+  // Every way a node enters the document, checked before it does. A fragment is searched too.
+  const framed = n => n && (n.nodeType === 1 || n.nodeType === 11) &&
+    ((n.nodeType === 1 && /^(IFRAME|FRAME|OBJECT|EMBED)$/.test(n.tagName)) || !!n.querySelector('iframe,frame,object,embed'));
+  const refuse = () => { throw new DOMException('No frames in the player', 'SecurityError'); };
+  const guard = (proto, methods) => {
+    for (const method of methods) {
+      const real = proto[method];
+      if (typeof real !== 'function') continue;
+      Object.defineProperty(proto, method, { configurable: false, writable: false, value: function (...args) {
+        if (args.some(framed)) refuse();
+        return real.apply(this, args);
+      } });
+    }
+  };
+  guard(Node.prototype, ['appendChild', 'insertBefore', 'replaceChild']);
+  guard(Element.prototype, ['append', 'prepend', 'after', 'before', 'replaceWith', 'replaceChildren', 'insertAdjacentElement']);
+  guard(DocumentFragment.prototype, ['append', 'prepend', 'replaceChildren']);
+  guard(Document.prototype, ['append', 'prepend', 'replaceChildren']);
+  guard(Range.prototype, ['insertNode', 'surroundContents']);
+  // HTML written as text can grow a frame in one step, so the game gets no text-to-HTML door at all.
+  const shut = (proto, names) => { for (const name of names) if (name in proto) Object.defineProperty(proto, name, { configurable: false, get() { return undefined; }, set: refuse }); };
+  const shutCall = (proto, names) => { for (const name of names) if (name in proto) Object.defineProperty(proto, name, { configurable: false, writable: false, value: refuse }); };
+  shut(Element.prototype, ['innerHTML', 'outerHTML']);
+  shut(ShadowRoot.prototype, ['innerHTML']);
+  shutCall(Element.prototype, ['insertAdjacentHTML', 'setHTMLUnsafe', 'setHTML', 'attachShadow']);
+  shutCall(ShadowRoot.prototype, ['setHTMLUnsafe', 'setHTML']);
+  shutCall(Document.prototype, ['write', 'writeln', 'open', 'execCommand']);
+  shutCall(Range.prototype, ['createContextualFragment']);
+  for (const name of ['DOMParser', 'XSLTProcessor', 'parseHTMLUnsafe']) Object.defineProperty(window, name, { value: undefined, writable: false, configurable: false });
+  if ('parseHTMLUnsafe' in Document) Object.defineProperty(Document, 'parseHTMLUnsafe', { value: undefined, writable: false, configurable: false });
+}
+
 function start(message) {
   const o = checked(message);
+  unplug();
   // The game's own source. It sees the console (HOCUS, ROM) and whatever the frame can reach, which is nothing.
   const cartridge = new Function('window', 'location', 'localStorage', 'HOCUS', 'ROM', '"use strict";\n' + o.assets + '\n' + o.game);
   canvas.style.imageRendering = 'pixelated';

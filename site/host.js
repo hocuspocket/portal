@@ -172,6 +172,9 @@
       window.dispatchEvent(new CustomEvent('hocus:loaded', { detail: { id: game.id, slot: game.slot.id } }));
     }
     else if (m.t === 'error') fail(game, game.loaded ? 'game' : 'frame');
+    // A take-over or an Escape only counts while the visitor is in that screen, so a game
+    // cannot pause the other screens or pull the keyboard's focus around the page by itself.
+    else if ((m.t === 'takeover' || m.t === 'escape') && document.activeElement !== game.frame) return;
     else if (m.t === 'takeover' || m.t === 'resumed') {
       game.live = true;
       if (game.pad) game.pad.hidden = false;
@@ -185,7 +188,7 @@
       if (game.pause) game.pause.focus({ preventScroll: true });
     }
     else if (m.t === 'beat' && game.loaded && typeof m.paused === 'boolean' && m.paused !== game.paused) { game.paused = m.paused; showStatus(game); }
-    else if (m.t === 'inspect' || m.t === 'proof') window.dispatchEvent(new CustomEvent('hocus:' + m.t, { detail: Object.assign({ slot: game.slot.id }, m) }));
+    else if (m.t === 'inspect' || m.t === 'proof') window.dispatchEvent(new CustomEvent('hocus:' + m.t, { detail: Object.assign({}, m, { slot: game.slot.id }) }));
   });
 
   // A game that loops for ever stops the frame's beat. Shut the frame; the page carries on.
