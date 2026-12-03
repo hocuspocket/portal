@@ -80,7 +80,8 @@ test('robots.txt with comment lines in front of it, as Cloudflare serves it, pas
 for (const [what, text] of [
   ['a rule in front', NOTICE + 'User-agent: GPTBot\nDisallow: /\n\n' + latestFiles['robots.txt']],
   ['a rule after', NOTICE + latestFiles['robots.txt'] + 'Disallow: /\n'],
-  ['a changed rule', NOTICE + 'User-agent: *\nDisallow: /\n']
+  ['a changed rule', NOTICE + 'User-agent: *\nDisallow: /\n'],
+  ['a rule hidden in a comment by a lone carriage return', '# x\rUser-agent: *\rDisallow: /\n' + latestFiles['robots.txt']]
 ]) {
   test('robots.txt with ' + what + ' fails', async t => {
     const f = await fixture(t, { files: { 'robots.txt': text } }), result = await f.run();

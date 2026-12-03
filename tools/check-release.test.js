@@ -88,10 +88,10 @@ test('a canonical link may name the public address', t => {
   const dir = fixture(t, [['index.html', '<link rel="canonical" href="https://hocuspocket.com/games/">'], ...good.slice(1)]);
   assert.equal(checkRelease(dir).files.size, 3);
 });
-for (const href of ['javascript:alert(1)', 'http://hocuspocket.com/', '/games/', 'https://hocuspocket.com']) {
-  test('a canonical link that is not an https address: ' + href, t => {
+for (const href of ['javascript:alert(1)', 'http://hocuspocket.com/', '/games/', 'https://hocuspocket.com', 'https://example.com/', 'https://hocuspocket.com.example.com/', 'https://hocuspocket.com@example.com/']) {
+  test('a canonical link that is not an address on the portal: ' + href, t => {
     const dir = fixture(t, [['index.html', '<link rel="canonical" href="' + href + '">'], ...good.slice(1)]);
-    assert.throws(() => checkRelease(dir), /a canonical link must be an https address/);
+    assert.throws(() => checkRelease(dir), /a canonical link must be an address on https:\/\/hocuspocket\.com/);
   });
 }
 test('missing resource in nested HTML', t => {

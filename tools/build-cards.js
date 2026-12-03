@@ -13,9 +13,30 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const clip = require('../vendor/starter/tools/clip.js');
+const vendor = path.join(root, 'vendor/starter');
 const pin = JSON.parse(fs.readFileSync(path.join(root, 'games.json'), 'utf8'));
+
+/* Before anything of the starter's runs: each game's files must be the pinned ones
+ * (games.json), and every other vendored file the bytes SOURCE.txt records. */
+function pinned() {
+  const sha = file => createHash('sha256').update(fs.readFileSync(path.join(vendor, file))).digest('hex');
+  const wrong = [];
+  for (const [id, game] of Object.entries(pin.games))
+    for (const [name, hash] of Object.entries(game.files)) if (sha('games/' + id + '/' + name) !== hash) wrong.push('games/' + id + '/' + name + ' (games.json)');
+  const source = fs.readFileSync(path.join(vendor, 'SOURCE.txt'), 'utf8');
+  for (const [, hash, file] of source.matchAll(/^([0-9a-f]{64}) {2}(\S+)$/gm)) if (sha(file) !== hash) wrong.push(file + ' (SOURCE.txt)');
+  for (const file of ['tools/clip.js', 'tools/sim-common.js', 'runtime/console-shim.js', 'hocus.json'])
+    if (!new RegExp('^[0-9a-f]{64} {2}' + file.replace(/\./g, '\\.') + '$', 'm').test(source)) wrong.push(file + ' (no hash in SOURCE.txt)');
+  return wrong;
+}
+const wrong = pinned();
+if (wrong.length) {
+  for (const w of wrong) console.error('vendor/starter/' + w + ' is not the recorded file. Run bash tools/sync-starter.sh');
+  process.exit(1);
+}
+const clip = require('../vendor/starter/tools/clip.js');
 
 // The tick a card shows: the middle of the tape, on an even tick, which the clip tool keeps.
 function tickOf(id) {

@@ -52,7 +52,8 @@ function matches(name, body, expected) {
   if (sha256(body) === expected) return true;
   if (name !== 'robots.txt') return false;
   let rest = body.toString('utf8');
-  for (let line; (line = /^[ \t]*(?:#[^\n]*)?\r?\n/.exec(rest)); ) {
+  // A lone carriage return ends a line for a crawler (RFC 9309), so a comment line may not hold one.
+  for (let line; (line = /^[ \t]*(?:#[^\r\n]*)?\r?\n/.exec(rest)); ) {
     rest = rest.slice(line[0].length);
     if (sha256(Buffer.from(rest)) === expected) return true;
   }

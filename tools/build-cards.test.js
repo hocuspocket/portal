@@ -1,0 +1,33 @@
+'use strict';
+/* node --test tools/build-cards.test.js */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+
+// A copy of what build-cards.js reads, with one file changed by the caller.
+function copy(t, change) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cards-test-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const p of ['tools/build-cards.js', 'games.json', 'vendor/starter', 'site/cards'])
+    fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
+  change(dir);
+  return spawnSync(process.execPath, [path.join(dir, 'tools/build-cards.js'), '--check'], { encoding: 'utf8' });
+}
+
+test('the committed cards pass', t => {
+  const r = copy(t, () => {});
+  assert.equal(r.status, 0, r.stderr);
+});
+
+for (const [file, why] of [['games/scarf-trick/tape.json', 'games.json'], ['tools/clip.js', 'SOURCE.txt'], ['tools/sim-common.js', 'SOURCE.txt']]) {
+  test('a vendored ' + file + ' that is not the recorded file is refused before it runs', t => {
+    const r = copy(t, dir => fs.appendFileSync(path.join(dir, 'vendor/starter', file), file.endsWith('.js') ? '\nthrow new Error("ran");\n' : ' '));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, new RegExp(file.replace(/[./]/g, '\\$&') + ' \\(' + why.replace('.', '\\.') + '\\) is not the recorded file'));
+    assert.doesNotMatch(r.stderr, /ran/);
+  });
+}

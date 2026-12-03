@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { gunzipSync } = require('node:zlib');
+const { PORTAL } = require('./lib/headers.js');
+const CANONICAL = new RegExp('^' + PORTAL.replace(/[.]/g, '\\.') + '/[^\\s"\'<>]*$');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 function need(ok, message) { if (!ok) throw new Error(message); }
 function object(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
@@ -126,7 +128,7 @@ function checkResources(files) {
       // A canonical link names the page's public address and loads nothing. Only rel="canonical" alone
       // is let through: any other relation beside it (stylesheet, preload, icon...) can load a file.
       const canonical = tag === 'link' && (attrs.get('rel') || '').trim().toLowerCase() === 'canonical';
-      if (canonical) need(/^https:\/\/[^/\s"'<>]+\/[^\s"'<>]*$/.test(entities(attrs.get('href') || '')), file + ': a canonical link must be an https address');
+      if (canonical) need(CANONICAL.test(entities(attrs.get('href') || '')), file + ': a canonical link must be an address on ' + PORTAL);
       for (const [name, raw] of attrs) {
         if (canonical && name === 'href') continue;
         if (name === 'src' || name === 'poster' || ((name === 'href' || name === 'xlink:href') && tag !== 'a')) resource(entities(raw), file);
