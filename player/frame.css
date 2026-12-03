@@ -1,0 +1,4 @@
+html,body{margin:0;height:100%;background:#111710;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:pointer;touch-action:manipulation;outline:0}
+canvas:focus-visible{outline:3px solid #9fd0a3;outline-offset:-3px}
+p{margin:0;padding:12px;color:#e8ece2;font:14px/1.5 sans-serif}

@@ -1,0 +1,51 @@
+{
+  "repository": "hocuspocket/starter-esp32-s3",
+  "commit": "91a7196a0deb4e69a67689787fa391fd5dfb089e8a1527697c612faacbaaed02",
+  "featured": "scarf-trick",
+  "games": {
+    "scarf-trick": {
+      "cart": {
+        "id": "scarf-trick",
+        "title": "SCARF TRICK",
+        "tagline": "The rabbit runs, the scarf follows",
+        "by": [
+          "komsky"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "MIT-0",
+        "console_spec": 1
+      },
+      "help": "Steer the rabbit with the D-pad. Each star makes the scarf longer and adds to the pot. Dive into the hat to bank the pot. Keep off the curtain and off your own scarf.",
+      "files": {
+        "assets.js": "e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43",
+        "cart.json": "251db808cdab16109f89201338d6451efe56524bfd36b6e2951005d61e057bb7",
+        "game.js": "be73433ff10365cecdc1cd5b4c7aa6a246da9b586018990bf56472fa441762e5",
+        "tape.json": "d58b19e7847a510f5df3406354bc2b2a51a9c4a623537b53db40fef9ee3033a4"
+      }
+    },
+    "curtain-call": {
+      "cart": {
+        "id": "curtain-call",
+        "title": "CURTAIN CALL",
+        "tagline": "Bring down the whole silk wall",
+        "by": [
+          "komsky"
+        ],
+        "made_with": [
+          "Claude Sonnet (Anthropic), in Claude Code"
+        ],
+        "license": "MIT-0",
+        "console_spec": 1
+      },
+      "help": "Left and right move the wand. A launches a spark. Hold B to move faster.",
+      "files": {
+        "assets.js": "6530ddd01735fe708d9603eca9995a85e48b68d511a930329a1705b32ee8a008",
+        "cart.json": "46353997b80b3f17a329fd4f70060c260c7dc9deb3f51488048140cb6295001f",
+        "game.js": "69516e14bbc338afac691ea6b3f4de23d06ae8bc9a4285fec106ccf065ae7269",
+        "tape.json": "01e37c38738585a17f41731bd49ec98693a927e584a8a2507ccc4fd5c6a6e1e3"
+      }
+    }
+  }
+}

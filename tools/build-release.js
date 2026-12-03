@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { sha256, checkManifest } = require('./check-release');
+const { build, PLAY } = require('./build-site');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'out');
 const site = path.join(out, 'site');
@@ -12,22 +13,10 @@ if (!/^(0|[1-9][0-9]*)$/.test(sequence) || !/^(0|[1-9][0-9]*)$/.test(time)) {
 const manifest = { schema: 1, release, sequence: Number(sequence), commit, commit_time: Number(time),
   archive: { name: 'portal.tar.gz', sha256: '0'.repeat(64), bytes: 0 }, files: {} };
 checkManifest(manifest);
-function copy(source, target) {
-  const stat = fs.lstatSync(source);
-  if (stat.isDirectory()) {
-    fs.mkdirSync(target, { mode: 0o755 });
-    fs.chmodSync(target, 0o755);
-    for (const name of fs.readdirSync(source).sort()) copy(path.join(source, name), path.join(target, name));
-  } else if (stat.isFile()) {
-    fs.copyFileSync(source, target);
-    fs.chmodSync(target, 0o644);
-  } else throw new Error('Only regular files and directories may ship: ' + source);
-}
 if (process.argv[2] === 'prepare') {
   fs.mkdirSync(out, { recursive: true });
-  fs.rmSync(site, { recursive: true, force: true });
-  copy(path.join(root, 'looks/console'), site);
-  copy(path.join(root, 'looks/shared'), path.join(site, 'shared'));
+  // PLAY_ORIGIN is for a local preview on two loopback ports. A release uses the real player domain.
+  build(site, process.env.PLAY_ORIGIN || PLAY);
 } else if (process.argv[2] === 'manifest') {
   const archive = fs.readFileSync(path.join(out, 'portal.tar.gz'));
   manifest.archive.sha256 = sha256(archive);

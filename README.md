@@ -1,26 +1,76 @@
 # Hocus Pocket portal
 
-The Console page in `looks/console/` is the chosen front door. The release adds `looks/shared/` as `shared/`. This placeholder carries the two starter demos. The planned portal will link to GitHub and keep no game. See [the looks README](looks/README.md) for the player and local preview commands.
+The site at [hocuspocket.com](https://hocuspocket.com): the console, the games, and how they were made. It links to GitHub and keeps no game. The licence is AGPL-3.0 (`LICENSE`).
 
-Built with AI. The three looks and the tape player were written by Claude (Anthropic) in Claude Code. The release tools and the workflow were written by GPT-6 Astra (OpenAI) in Codex, briefed and checked by Claude. komsky directs the work and chooses.
+Built with AI. The Console look was made with GPT-6 (OpenAI) in Codex. The sealed player, the pages, the script that builds them and the browser checks were written by Claude (Anthropic) in Claude Code. The release tools and the release workflow were written by GPT-6 Astra (OpenAI) in Codex, briefed and checked by Claude. komsky directs the work and chooses.
 
-Use the Node version in `.nvmrc`. Run from this folder:
+## What a release holds
+
+`tools/build-site.js` writes the whole site from four things: the page templates in `site/`, the player in `player/`, the pin in `games.json`, and the starter's console shim in `vendor/starter/`. It needs Node and nothing else, it fetches nothing, and the same inputs give the same bytes.
+
+The plan named Astro for this. A generator of about seventy lines with no dependency does the job for five pages and leaves nothing to install or keep up to date, so that is what was built. Revisit the choice when the site outgrows it.
+
+A release has two parts, and the House serves them on two domains:
+
+| Part | Served on | What it is |
+| --- | --- | --- |
+| everything outside `player/` | `hocuspocket.com` | the pages: `/`, `/games/`, `/games/<id>/`, `/made-with-ai/` |
+| `player/` | `play.hocus-pocket.com` | the sealed player: one page, one script, one stylesheet, the starter's licences |
+
+No game is in a release. `games.json` pins one commit of [the starter](https://github.com/hocuspocket/starter-esp32-s3) and the SHA-256 of every game file at that commit. `tools/check-release.js` refuses an archive that carries any of those files.
+
+The font is a Latin subset of Commissioner as WOFF2 (107 KB, down from 729 KB), made by `tools/subset-font.sh` and committed, so the build needs no font tool.
+
+## How a game is played
+
+1. The page fetches the game's files from `raw.githubusercontent.com` at the pinned commit.
+2. It checks each file's SHA-256 against `games.json`. A file that differs is never handed on, and the page says so.
+3. It hands the source to the player by message. The player is a frame from the other domain with `sandbox="allow-scripts"`: it has an origin of its own, no storage and no way to reach its parent.
+4. The player's policy allows its own script and stylesheet and no network at all. The page's policy lets it frame the player's domain and nothing else, so a game cannot send the frame anywhere.
+
+Can GitHub's raw host serve a starter whose commits have SHA-256 ids, to a page on another domain? One request on 2026-12-03 says yes (question V8 in the plan): the pinned 64-character commit answered 200 with `access-control-allow-origin: *` and `cache-control: max-age=300`, and the bytes matched the recorded hashes. A short id also answered 200, and an unknown one 404. One request cannot say how GitHub behaves under load or whether it will keep serving SHA-256 repositories this way.
+
+The House sends the sealing headers itself (`tools/lib/headers.js` is what the checks expect), so the player stays sealed whatever a release contains.
+
+`npm run test:browser` proves it on every build with a hostile game (`tools/fixtures/hostile-game.js`). That game tries fetch, XMLHttpRequest, an image, a beacon, a WebSocket, a frame of its own, `top.location`, its parent's page, `localStorage`, a cookie, a new window, and pointing the frame at another address. None works, and no request leaves for any host but the portal, the player's domain and GitHub's raw host.
+
+### One limit, stated plainly
+
+A game that never returns from a tick cannot be stopped from outside by script. The page notices: the player sends a beat twice a second, and a frame silent for four seconds is removed with a message. That only helps if the page itself is still running, which depends on the browser giving the frame a process of its own.
+
+The player's domain asks for one with `Origin-Agent-Cluster: ?1`. Measured in the checks' Chromium: without that header the looping game froze the portal page; with it the page answered a click in under 200 ms and shut the frame. A browser that keeps the frame in the page's process will hang the tab until it offers to stop the script. The games listed today are first-party, and every one's tape is replayed to its end on every build. Running games in a Worker removes the limit and comes before games from other people are listed.
+
+## Changing things
+
+Use the Node version in `.nvmrc`. From this folder:
 
 ```sh
 npm ci --ignore-scripts
 npx --no-install playwright install chromium
-npm test
-bash tools/build-release.sh
-node tools/check-release.js out
-npm run test:browser -- out
-bash looks/tools/serve.sh
+bash tools/build-release.sh          # out/site/, out/portal.tar.gz, out/manifest.json
+npm test                             # archive rules, the watch, and a second build with the same bytes
+npm run test:browser -- out          # every browser check, on the built archive
 ```
 
-The build needs Node, GNU tar, GNU find, sort and gzip. With no inputs it reads the commit and its time from git, and uses `r0` with sequence `0`. To name a release, set `RELEASE`, `SEQUENCE`, `COMMIT` and `COMMIT_TIME`. Sequence is a positive whole number; commit time is epoch seconds. Full SHA-1 and SHA-256 commit ids are accepted. `out/site/` is the unpacked site.
+The build needs Node, GNU tar, GNU find, sort and gzip. With no inputs it reads the commit and its time from git, and uses `r0` with sequence `0`. To name a release, set `RELEASE`, `SEQUENCE`, `COMMIT` and `COMMIT_TIME`. Sequence is a positive whole number; commit time is epoch seconds. Full SHA-1 and SHA-256 commit ids are accepted.
 
-`npm test` checks small archive fixtures and builds a temporary copy twice with fixed test metadata. It leaves `out/` alone. The browser command verifies the archive before unpacking it, serves it on a free loopback port, and checks golden replay, player controls and the Console page. It deletes its temporary files afterwards.
+The browser checks serve the verified archive to Chromium as the two real domains, with the games answered as GitHub would, and let no request reach the network. `--only` picks sections and `--shots <folder>` saves a picture of every page at two sizes:
 
-The checks use the portal's own pinned Playwright dependency. `looks/tools/sync-vendor.sh` copies the starter files and licences used by the player and replay checks. Set `HOCUS_STARTER` to select a local starter checkout. No starter folder is needed to build or test an existing copy of the portal.
+| Section | What it holds the site to |
+| --- | --- |
+| `replay` | each game's tape, played in the sealed frame, reaches the picture hashes in the starter's golden files |
+| `player` | tape, pause, take-over, keyboard, the drawn pad, no sound before a key, Escape, reduced motion, the gallery |
+| `pages` | every page at two sizes: no error, no cookie, links resolve, nothing wider than a phone, only the three hosts |
+| `a11y` | an axe scan of every page and of the player in every frame: nothing serious or critical |
+| `budget` | the front page is playable within 5 s on a modelled slow 4G link with a processor four times slower, three times in a row |
+| `sealed`, `stuck` | the hostile game, and the game that never returns |
+| `tampered` | a changed byte, or a file GitHub does not have, is not played |
+
+`.github/workflows/checks.yml` runs all of it on every pull request, with a token that can only read.
+
+To pick up a new starter commit, or a new first-party game: push the starter, then run `bash tools/sync-starter.sh` and `node tools/glyphs.js`. They copy the shim, the font table and the licences into `vendor/starter/`, keep test-only copies of the games there, and write the new pin. Add a `help` line for a new game in `games.json`.
+
+`looks/` is the record of the three looks that were offered on 2026-12-02 and the tape player they shared. Console was chosen and `site/` continues it. Nothing in `looks/` is built into a release any more.
 
 ## Releases
 
@@ -44,28 +94,31 @@ The deployer must verify the signed record against the expected repository and w
 
 ## Watching production
 
-`node tools/watch-production.js` checks `https://hocuspocket.com` against the latest plain manifest download from `hocuspocket/portal`. It reads every listed file and `/`, compares SHA-256, checks the HTTP redirect, response headers and a missing path, then runs the same replay, player and page checks as `npm run test:browser`. The page checks reject console errors and requests to another origin. These checks use the pinned Playwright and Chromium. Install them with the commands above.
+`node tools/watch-production.js` checks the live site against the latest plain manifest download from `hocuspocket/portal`. It reads every listed file and `/` and compares SHA-256: the files under `player/` on `play.hocus-pocket.com`, the rest on `hocuspocket.com`. It checks the HTTP redirect, a missing path, and that each domain sends exactly the headers the browser checks ran with. It checks that the portal's domain answers 404 for the player's files and that the player's domain has no front page. Then it runs the replay, player, page and accessibility checks in a browser against the live site.
 
 ```sh
 node tools/watch-production.js
 node tools/watch-production.js --no-browser
-node tools/watch-production.js --base https://hocuspocket.com --repo hocuspocket/portal
-npm run test:browser -- --base https://hocuspocket.com
+node tools/check-site.js --live
 ```
+
+The browser part is skipped while an update is pending, because the pages being served are then the previous release's. `--base`, `--play` and `--repo` exist for the tests, which stand two folders of a local server in for the two domains.
 
 The command exits 0 on success and 1 on failure. Each check prints a line. The last line is JSON with `ok`, `latest`, `served`, `pending` and `checks`. `--no-browser` runs only the file and HTTP checks and sets `browserSkipped`. A difference fails unless the latest release is less than 20 minutes old and every file of the previous published release, plus `/`, matches production. That case passes with `update pending`. Drafts and prereleases do not count. Release sequence gaps are allowed. The command reads the public GitHub API without a token only when files differ. A failed download or API request fails the check. It does not verify signatures; the House does that before serving a release.
 
 `.github/workflows/watch.yml` runs the file and header checks every 15 minutes and the whole check, browser included, once an hour. It has only `contents: read` and publishes nothing. `npm test` covers the watcher with local servers and makes no outside request.
 
+Nothing in GitHub says when the watch stops running. The House's monitoring reads the newest finished run from GitHub's public API and raises an alert when it is more than thirty minutes old or failed (`watch-stale` in the infrastructure repository).
+
 Two things can start a run:
 
 - **GitHub's own schedule** (minutes 9, 24, 39 and 54 UTC, and minute 14 for the browser). GitHub did not start one scheduled run in the first four hours and twenty minutes after the schedule was set, on 2026-12-02, though it listed the workflow as active. Switching the workflow off and on did not help, and nor did moving the minutes. The cause is not known. `gh run list --event schedule` shows whether it has started since.
-- **A timer outside GitHub.** A small Cloudflare Worker, kept in the project's infrastructure repository, asks GitHub's API to start a run at minutes 9, 24, 39 and 54, with the browser at minute 9. It holds one GitHub token that may only start workflows in this repository. If that token expires or the Worker stops, these runs stop and nothing says so.
+- **A timer outside GitHub.** A small Cloudflare Worker, kept in the project's infrastructure repository, asks GitHub's API to start a run at minutes 9, 24, 39 and 54, with the browser at minute 9. It holds one GitHub token that may only start workflows in this repository. If that token expires or the Worker stops, these runs stop, and GitHub says nothing. The House's `watch-stale` alert does, within about half an hour.
 
 A manual run from Actions works too, and opens the browser unless told otherwise.
 
 A failed run is the alert: GitHub emails it. The mail goes to one person, and owning the repository does not make you that person. For a run started by hand or through the API it is whoever started it, which for the timer is the owner of its token. For a scheduled run GitHub sends it to "the user who initially created the workflow"; whoever later edits the cron line takes over, as does whoever switches a disabled workflow back on. That person needs email for failed Actions runs switched on in their own notification settings. Source: [Notifications for workflow runs](https://docs.github.com/en/actions/concepts/workflows-and-actions/notifications-for-workflow-runs), read 2026-12-02.
 
-GitHub can delay or drop scheduled runs, and it stops a public repository's schedules when "no repository activity has occurred in 60 days". Nothing alerts while the schedule is off. Source: [Events that trigger workflows, schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), read 2026-12-02.
+GitHub can delay or drop scheduled runs, and it stops a public repository's schedules when "no repository activity has occurred in 60 days". GitHub does not alert while the schedule is off; the House's `watch-stale` alert covers that. Source: [Events that trigger workflows, schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), read 2026-12-02.
 
 The same command runs anywhere with the Node version in `.nvmrc`: `npm ci --ignore-scripts`, then `node tools/watch-production.js --no-browser`. It needs no token.

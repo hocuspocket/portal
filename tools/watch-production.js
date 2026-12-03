@@ -5,6 +5,7 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const { checkManifest, sha256 } = require('./check-release');
+const { PORTAL, PLAY, HEADERS } = require('./lib/headers');
 
 function baseURL(value) {
   const url = new URL(value);
@@ -42,17 +43,19 @@ async function manifest(url) {
   }
   return value;
 }
-async function compareFiles(value, base) {
-  const entries = Object.entries(value.files).map(([name, hash]) => [name, name, hash]);
-  entries.push(['/', '', value.files['index.html']]);
+// A release is served on two domains: everything under player/ on the player's, the rest on the portal's.
+const onPlayer = name => name.startsWith('player/');
+async function compareFiles(value, base, play) {
+  const entries = Object.entries(value.files).map(([name, hash]) => onPlayer(name) ? [name, name.slice('player/'.length), hash, play] : [name, name, hash, base]);
+  entries.push(['/', '', value.files['index.html'], base]);
   const differences = [];
   // Bound concurrent requests, but read every listed file even after a mismatch.
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(6, entries.length) }, async () => {
     while (next < entries.length) {
-      const [name, resource, expected] = entries[next++];
+      const [name, resource, expected, host] = entries[next++];
       try {
-        const url = new URL(resource.split('/').map(encodeURIComponent).join('/'), base);
+        const url = new URL(resource.split('/').map(encodeURIComponent).join('/'), host);
         const response = await get(url, 'manual');
         if (response.status !== 200) {
           await response.body?.cancel();
@@ -80,23 +83,25 @@ async function previousRelease(latest, api) {
     if (page === 100) throw new Error('Too many releases to find the previous release');
   }
 }
-function browserChecks(base) {
+function browserChecks() {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [path.join(__dirname, 'check-browser.js'), '--base', base.href], { stdio: 'inherit' });
+    const child = spawn(process.execPath, [path.join(__dirname, 'check-site.js'), '--live'], { stdio: 'inherit' });
     const timer = setTimeout(() => { child.kill('SIGKILL'); reject(new Error('Browser checks timed out')); }, 420000);
     child.once('error', error => { clearTimeout(timer); reject(error); });
     child.once('exit', code => { clearTimeout(timer); code === 0 ? resolve() : reject(new Error('Browser checks exited ' + code)); });
   });
 }
 async function watchProduction(options = {}) {
-  const base = baseURL(options.base || 'https://hocuspocket.com');
+  const base = baseURL(options.base || PORTAL);
+  const play = baseURL(options.play || PLAY);
   const repo = options.repo || 'hocuspocket/portal';
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error('Repo must be owner/name');
   // Endpoint overrides are for local tests, never environment variables or CLI inputs.
   const downloads = (options.githubBase || 'https://github.com') + '/' + repo + '/releases';
   const api = (options.apiBase || 'https://api.github.com') + '/repos/' + repo;
   const print = options.print || console.log;
-  const result = { ok: true, base: base.href, repo, latest: null, served: null, pending: false, checks: [] };
+  const result = { ok: true, base: base.href, play: play.href, repo, latest: null, served: null, pending: false, checks: [] };
+  let serving = null;
   async function check(name, action) {
     try {
       const detail = await action();
@@ -111,10 +116,11 @@ async function watchProduction(options = {}) {
   await check('release', async () => {
     const latest = await manifest(downloads + '/latest/download/manifest.json');
     result.latest = latest.release;
-    const differences = await compareFiles(latest, base);
+    const differences = await compareFiles(latest, base, play);
     if (!differences.length) {
       result.served = latest.release;
-      return latest.release + ', every file and / match SHA-256';
+      serving = latest;
+      return latest.release + ', every file and / match SHA-256 on the two domains';
     }
     result.differences = differences;
     const mismatch = 'differs from ' + latest.release + ': ' + differences.slice(0, 5).join(', ');
@@ -127,10 +133,11 @@ async function watchProduction(options = {}) {
     if (!previous) throw new Error(mismatch + '; no previous release');
     const old = await manifest(downloads + '/download/' + previous.tag + '/manifest.json');
     if (old.release !== previous.tag) throw new Error('Previous manifest has the wrong release');
-    const oldDifferences = await compareFiles(old, base);
+    const oldDifferences = await compareFiles(old, base, play);
     if (oldDifferences.length) throw new Error(mismatch + '; also differs from ' + old.release + ': ' + oldDifferences.slice(0, 5).join(', '));
     result.served = old.release;
     result.pending = true;
+    serving = old;
     return 'update pending: every file and / match ' + old.release + '; ' + mismatch;
   });
   await check('http redirect', async () => {
@@ -145,16 +152,36 @@ async function watchProduction(options = {}) {
     }
     return 'HTTP redirects to ' + secure.href;
   });
+  // Exactly the headers the browser checks ran with (lib/headers.js), so what was tested is what is served.
+  const sent = (response, want) => Object.entries(want)
+    .filter(([name, value]) => (response.headers.get(name) || '').trim() !== value).map(([name, value]) => name + ': ' + value);
   await check('headers', async () => {
     const response = await get(base, 'manual');
     await response.body?.cancel();
     if (response.status !== 200) throw new Error('/ returned HTTP ' + response.status);
-    const missing = [];
-    if (response.headers.get('x-content-type-options')?.toLowerCase() !== 'nosniff') missing.push('x-content-type-options: nosniff');
-    if (!response.headers.get('referrer-policy')?.trim()) missing.push('referrer-policy');
-    if (!response.headers.get('cache-control')?.split(',').some(v => v.trim().toLowerCase() === 'no-cache')) missing.push('cache-control: no-cache');
+    const missing = sent(response, HEADERS.portal);
     if (missing.length) throw new Error('Missing ' + missing.join(', '));
-    return 'nosniff, referrer-policy and no-cache';
+    return Object.keys(HEADERS.portal).join(', ');
+  });
+  await check('player domain', async () => {
+    const files = Object.keys(serving ? serving.files : {}).filter(onPlayer);
+    if (!serving) throw new Error('No release is known to be served');
+    if (!files.length) return serving.release + ' has no player';
+    for (const name of files) {
+      // On the portal's domain the player's files would run with the portal's origin.
+      const response = await get(new URL(name.split('/').map(encodeURIComponent).join('/'), base), 'manual');
+      await response.body?.cancel();
+      if (response.status !== 404) throw new Error('The portal domain answers ' + response.status + ' for ' + name);
+    }
+    const response = await get(new URL('frame.html', play), 'manual');
+    await response.body?.cancel();
+    if (response.status !== 200) throw new Error('frame.html returned HTTP ' + response.status);
+    const missing = sent(response, HEADERS.play);
+    if (missing.length) throw new Error('Missing ' + missing.join(', '));
+    const front = await get(play, 'manual');
+    await front.body?.cancel();
+    if (front.status !== 404) throw new Error('The player domain answers ' + front.status + ' for /');
+    return files.length + ' files served on the player domain only, sealed by ' + Object.keys(HEADERS.play).join(', ');
   });
   await check('unknown path', async () => {
     const response = await get(new URL('__hocus_watch_missing_' + randomUUID(), base), 'manual');
@@ -162,8 +189,12 @@ async function watchProduction(options = {}) {
     if (response.status !== 404) throw new Error('Expected 404, got ' + response.status);
     return '404';
   });
-  if (!options.noBrowser) await check('browser', async () => { await browserChecks(base); return 'replay, player and page checks passed'; });
-  else { result.browserSkipped = true; print('skip browser: --no-browser'); }
+  // The pages name their two domains, so the browser can only check the real site,
+  // and only once it serves the release these checks belong to.
+  const why = options.noBrowser ? '--no-browser' : result.pending ? 'an update is pending' :
+    base.href !== PORTAL + '/' || play.href !== PLAY + '/' ? 'not the real domains' : null;
+  if (!why) await check('browser', async () => { await browserChecks(); return 'replay, player and page checks passed'; });
+  else { result.browserSkipped = true; print('skip browser: ' + why); }
   print(JSON.stringify(result));
   return result;
 }
@@ -171,8 +202,8 @@ function parseArgs(args) {
   const options = {};
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--no-browser') options.noBrowser = true;
-    else if (['--base', '--repo'].includes(args[i]) && args[i + 1] && !args[i + 1].startsWith('--')) options[args[i++].slice(2)] = args[i];
-    else throw new Error('Usage: node tools/watch-production.js [--base URL] [--repo owner/name] [--no-browser]');
+    else if (['--base', '--play', '--repo'].includes(args[i]) && args[i + 1] && !args[i + 1].startsWith('--')) options[args[i++].slice(2)] = args[i];
+    else throw new Error('Usage: node tools/watch-production.js [--base URL] [--play URL] [--repo owner/name] [--no-browser]');
   }
   return options;
 }

@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hocus-repro-'));
 try {
   // Build a disposable copy so npm test cannot overwrite the release artifact.
-  for (const name of ['tools', 'looks']) fs.cpSync(path.join(root, name), path.join(scratch, name), { recursive: true });
+  for (const name of ['tools', 'site', 'player', 'vendor', 'games.json', 'LICENSE']) fs.cpSync(path.join(root, name), path.join(scratch, name), { recursive: true });
   // Synthetic commit metadata keeps this test independent of a local git checkout.
   const env = { ...process.env, RELEASE: 'r1', SEQUENCE: '1', COMMIT: 'a'.repeat(64), COMMIT_TIME: '0' };
   const build = () => {
@@ -20,7 +20,8 @@ try {
   };
   const first = build();
   // Change source times to prove that tar uses commit time, not filesystem time.
-  fs.utimesSync(path.join(scratch, 'looks/console/index.html'), 1, 1);
+  fs.utimesSync(path.join(scratch, 'site/style.css'), 1, 1);
+  fs.chmodSync(path.join(scratch, 'site/style.css'), 0o600);
   const second = build();
   assert.deepEqual(second, first, 'The two releases must have identical bytes');
   console.log('ok reproducible portal.tar.gz ' + sha256(first[0]));

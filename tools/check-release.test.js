@@ -112,3 +112,27 @@ test('duplicate archive path', t => {
   const dir = fixture(t, [...good, good[0]]);
   assert.throws(() => checkRelease(dir), /Duplicate archive path/);
 });
+// The portal hosts no game: the pin travels in the archive, the game files never do.
+const gameFile = 'function tick() {}', pinned = JSON.stringify({ repository: 'o/r', commit: 'b'.repeat(64),
+  games: { 'one-game': { files: { 'game.js': sha256(Buffer.from(gameFile)) } } } });
+const withPin = [...good, ['games.json', pinned], ['games/', '', '5'], ['games/one-game/', '', '5'], ['games/one-game/index.html', '<p>One game</p>']];
+test('pinned games and none of their files', t => {
+  assert.equal(checkRelease(fixture(t, withPin)).games, 1);
+  assert.equal(checkRelease(fixture(t)).games, 0);
+});
+test('a pinned game file anywhere in the archive', t => {
+  const dir = fixture(t, [...withPin, ['shared/copy.js', gameFile]]);
+  assert.throws(() => checkRelease(dir), /shared\/copy.js: the archive carries a game file \(one-game\/game.js\)/);
+});
+test('a second file in a game folder', t => {
+  const dir = fixture(t, [...withPin, ['games/one-game/extra.js', 'let other = 1;']]);
+  assert.throws(() => checkRelease(dir), /a game folder holds its page and nothing else/);
+});
+for (const [label, pin] of [
+  ['no games', { commit: 'b'.repeat(64), games: {} }], ['short commit', { commit: 'abc', games: { a: { files: { 'game.js': 'c'.repeat(64) } } } }],
+  ['bad hash', { commit: 'b'.repeat(64), games: { a: { files: { 'game.js': 'xyz' } } } }],
+  ['bad id', { commit: 'b'.repeat(64), games: { '../a': { files: { 'game.js': 'c'.repeat(64) } } } }]
+]) test('invalid pin: ' + label, t => {
+  const dir = fixture(t, [...good, ['games.json', JSON.stringify(pin)]]);
+  assert.throws(() => checkRelease(dir), /games\.json/);
+});

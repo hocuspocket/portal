@@ -141,6 +141,31 @@ function checkResources(files) {
     }
   }
 }
+// The portal hosts no game. An archive that carries the pin (games.json) may hold
+// none of the pinned files, and a game's folder holds its page and nothing else.
+function checkGames(files) {
+  if (!files.has('games.json')) return 0;
+  const pin = JSON.parse(files.get('games.json').toString('utf8'));
+  need(object(pin) && object(pin.games) && Object.keys(pin.games).length > 0, 'games.json: games must list at least one game');
+  need(typeof pin.commit === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(pin.commit), 'games.json: commit must be a full commit id');
+  const pinned = new Map();
+  for (const [id, game] of Object.entries(pin.games)) {
+    need(/^[a-z0-9][a-z0-9-]*$/.test(id), 'games.json: bad game id ' + id);
+    need(object(game) && object(game.files) && Object.keys(game.files).length > 0, 'games.json: ' + id + ' lists no files');
+    for (const [name, hash] of Object.entries(game.files)) {
+      safePath(name);
+      need(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), 'games.json: bad SHA-256 for ' + id + '/' + name);
+      pinned.set(hash, id + '/' + name);
+    }
+  }
+  for (const [name, bytes] of files) {
+    const game = pinned.get(sha256(bytes));
+    need(!game, name + ': the archive carries a game file (' + game + ')');
+    const inside = /^games\/[^/]+\/(.+)$/.exec(name);
+    need(!inside || inside[1] === 'index.html', name + ': a game folder holds its page and nothing else');
+  }
+  return Object.keys(pin.games).length;
+}
 function checkRelease(folder) {
   const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));
   checkManifest(manifest);
@@ -152,14 +177,16 @@ function checkRelease(folder) {
   for (const [name, bytes] of files) need(sha256(bytes) === manifest.files[name], 'File SHA-256 mismatch: ' + name);
   need(files.has('index.html'), 'Missing index.html');
   checkResources(files);
-  return { manifest, files };
+  const games = checkGames(files);
+  return { manifest, files, games };
 }
 module.exports = { sha256, checkManifest, readTar, checkRelease };
 if (require.main === module) {
   try {
     need(process.argv.length === 3, 'Usage: node tools/check-release.js <release folder>');
-    const { files } = checkRelease(process.argv[2]);
+    const { files, games } = checkRelease(process.argv[2]);
     console.log('ok archive size, SHA-256, paths and file hashes');
     console.log('ok ' + files.size + ' files, index.html and local page resources');
+    if (games) console.log('ok ' + games + ' games pinned and none of their files is in the archive');
   } catch (error) { console.error('FAIL ' + error.message); process.exitCode = 1; }
 }
