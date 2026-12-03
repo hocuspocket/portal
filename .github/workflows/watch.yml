@@ -1,11 +1,21 @@
 name: Watch production
-# A failed scheduled run emails the person who last set the schedule. That
-# email is the alert, so the quick check runs often and the slow one hourly.
+# GitHub emails a failed run to the person behind it. That email is the alert,
+# so the quick check runs often and the slow one hourly.
+#
+# Two things can start a run. GitHub's own schedule below, which GitHub had not
+# started once in its first four hours (2026-12-02). And a timer outside GitHub
+# that starts a run through the API at minutes 9, 24, 39 and 54, with the
+# browser at minute 9. The README says who gets the email in each case.
 on:
   schedule:
     - cron: '9,24,39,54 * * * *' # the served files, the redirect and the headers
     - cron: '14 * * * *' # the same, and the page in a browser
   workflow_dispatch:
+    inputs:
+      browser:
+        description: Also open the page in a browser (slower)
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -13,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   files:
-    if: github.event.schedule != '14 * * * *'
+    if: (github.event_name == 'schedule' && github.event.schedule != '14 * * * *') || (github.event_name == 'workflow_dispatch' && !inputs.browser)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,7 +37,7 @@ jobs:
       - run: node tools/watch-production.js --no-browser
 
   browser:
-    if: github.event.schedule == '14 * * * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '14 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.browser)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
