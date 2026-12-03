@@ -1,6 +1,7 @@
 Starter commit: 91a7196a0deb4e69a67689787fa391fd5dfb089e8a1527697c612faacbaaed02
 Files copied from the working tree. SHA-256 records their exact bytes.
 Only runtime/console-shim.js, glyphs.json and the licences reach the site. games/ and tools/ are for the checks.
+tools/clip.js is from starter commit 2b9261c523bd (not yet on GitHub), the first with it; games/, runtime/, tools/sim-common.js, tools/carts.js, hocus.json and index.html are identical at both commits. It makes the share pictures (tools/build-cards.js).
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411  LICENSES/CC-BY-4.0.txt
 c1432111d0aeefc9d1ced8105d2d4ed07d5dcb1fd43abb5d4616c4f9ef96e08f  LICENSES/CERN-OHL-W-2.0.txt
@@ -16,7 +17,10 @@ e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43  games/scarf-tr
 be73433ff10365cecdc1cd5b4c7aa6a246da9b586018990bf56472fa441762e5  games/scarf-trick/game.js
 d12bd7f9cb67c3933cc49004f7f1404d432bebeaeda4d9eb34e826ce6bfe87bd  games/scarf-trick/golden.json
 d58b19e7847a510f5df3406354bc2b2a51a9c4a623537b53db40fef9ee3033a4  games/scarf-trick/tape.json
-ce175ad8ae462b1fffb6c35bfa7bfb895dd0e0fc739caefa5328d704ebef4b3a  runtime/console-shim.js
-535ec001a387b26eb088de2587bb9d960243434f9059983eca51518b0feaac3e  tools/sim-common.js
-828c8704053a0ce00dc45d2845cf22569a216d3ed1aaf5cdf6e00094d5d5afe2  index.html (font table only)
+a13f69b50b18c7b531a696e6e2947f39b8a479109f19a99fdd3726496fcd703f  hocus.json
 Font source SHA-256: 602fbb6161fb0ded843c29e5c93b1321229887df2725aa2ad3d3189fa22eb167  index.html
+828c8704053a0ce00dc45d2845cf22569a216d3ed1aaf5cdf6e00094d5d5afe2  index.html (font table only)
+ce175ad8ae462b1fffb6c35bfa7bfb895dd0e0fc739caefa5328d704ebef4b3a  runtime/console-shim.js
+253c3b65cba9430c3b3fad6443fc7b0698ce8212d0fdfe4c54c06346b2c7848a  tools/carts.js
+02c6eaf73d285f387cf2353798af74ca6af516bec754c7ec8887fee5451ba7da  tools/clip.js
+535ec001a387b26eb088de2587bb9d960243434f9059983eca51518b0feaac3e  tools/sim-common.js

@@ -19,8 +19,10 @@ function policy(site) {
 const ld = data => JSON.stringify(Object.assign({ '@context': 'https://schema.org' }, data)).replace(/</g, '\\u003c');
 
 // `at` is the page's path; links to the page elsewhere name the production address, whatever the build.
-function head(site, title, description, at, data) {
-  const url = ORIGIN + at;
+// `card` is the game whose share picture link previews show; the featured game's unless a page names its own.
+function head(site, title, description, at, data, card) {
+  const url = ORIGIN + at, shown = site.pin.games[card || site.pin.featured].cart;
+  const image = ORIGIN + '/cards/' + shown.id + '.png';
   return `<!doctype html>
 <html lang="en-GB">
 <head>
@@ -37,6 +39,11 @@ function head(site, title, description, at, data) {
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:url" content="${esc(url)}">
+  <meta property="og:image" content="${esc(image)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(shown.title + ' playing on the Hocus Pocket console')}">
+  <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${ld(Object.assign({ url, description }, data))}</script>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -191,7 +198,7 @@ function game(site, id) {
   const folder = STARTER + '/tree/' + site.pin.commit + '/games/' + id;
   const others = Object.values(site.pin.games).filter(g => g.cart.id !== id).map(g => `<a href="/games/${esc(g.cart.id)}/">${esc(g.cart.title)}</a>`).join(' ');
   return head(site, cart.title + ' | Hocus Pocket', cart.title + ': ' + cart.tagline + '. Play it in your browser on Hocus Pocket.',
-    '/games/' + id + '/', videoGame(cart)) +
+    '/games/' + id + '/', Object.assign(videoGame(cart), { image: ORIGIN + '/cards/' + id + '.png' }), id) +
     masthead('games') + `  <main id="main">
     <section class="hero game-page" aria-labelledby="game-title">
       <p class="crumb"><a href="/games/">The games</a></p>

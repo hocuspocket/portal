@@ -51,6 +51,7 @@ function build(target, play, pin) {
   write('games.json', JSON.stringify({ repository: pin.repository, commit: pin.commit,
     games: Object.fromEntries(Object.entries(pin.games).map(([id, g]) => [id, { files: g.files }])) }, null, 2) + '\n');
   for (const name of ['style.css', 'host.js', 'favicon.svg', 'fonts/Commissioner-latin.woff2', 'fonts/OFL.txt']) copy('site/' + name, name);
+  for (const id of Object.keys(pin.games)) copy('site/cards/' + id + '.png', 'cards/' + id + '.png');
   copy('LICENSE', 'LICENSE.txt');
   // The player: the starter's console shim and font table, then the frame's own code, in one file.
   const vendor = 'vendor/starter/';

@@ -67,6 +67,19 @@ test('every page names its public address and carries structured data', () => {
   }
 });
 
+test('every page has a share picture of 1200 by 630 that the build wrote', () => {
+  for (const at of pages) {
+    const html = read(at.slice(1) + 'index.html');
+    const image = /<meta property="og:image" content="([^"]+)">/.exec(html)[1];
+    assert(image.startsWith(PORTAL + '/cards/'), at + ': ' + image);
+    const png = fs.readFileSync(path.join(dir, image.slice(PORTAL.length + 1)));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG', at);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630], at);
+    assert(html.includes('<meta name="twitter:card" content="summary_large_image">'), at);
+    if (at.startsWith('/games/') && at !== '/games/') assert(image.endsWith(at.split('/')[2] + '.png'), at + ': its own game');
+  }
+});
+
 test('a game page says what its cart says', () => {
   for (const { cart } of Object.values(site.pin.games)) {
     const html = read('games/' + cart.id + '/index.html');

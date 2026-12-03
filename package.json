@@ -5,7 +5,7 @@
   "description": "The Hocus Pocket portal and its release checks.",
   "scripts": {
     "build": "bash tools/build-release.sh",
-    "test": "node --test tools/build-site.test.js tools/check-release.test.js tools/watch-production.test.js && node tools/check-reproducible.js",
+    "test": "node tools/build-cards.js --check && node --test tools/build-site.test.js tools/check-release.test.js tools/watch-production.test.js && node tools/check-reproducible.js",
     "test:browser": "node tools/check-site.js"
   },
   "devDependencies": {

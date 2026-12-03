@@ -35,7 +35,7 @@ if head.startswith('ref: '):
 if not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', head):
     raise SystemExit('Could not read the starter commit')
 carts = json.loads((src / 'hocus.json').read_text())['carts']
-files = ['runtime/console-shim.js', 'tools/sim-common.js', 'LICENSE', 'NOTICE']
+files = ['runtime/console-shim.js', 'tools/sim-common.js', 'tools/carts.js', 'tools/clip.js', 'hocus.json', 'LICENSE', 'NOTICE']
 files += [str(p.relative_to(src)) for p in sorted((src / 'LICENSES').rglob('*')) if p.is_file()]
 files += ['games/%s/%s' % (g, n) for g in carts for n in GAME_FILES + ('golden.json',)]
 if vendor.exists():
