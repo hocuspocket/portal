@@ -45,6 +45,19 @@ async function manifest(url) {
 }
 // A release is served on two domains: everything under player/ on the player's, the rest on the portal's.
 const onPlayer = name => name.startsWith('player/');
+// Cloudflare puts its own text (the content-signal notice) in front of robots.txt. Accept lines of
+// comment or blank in front of the release's exact bytes there, and nothing else: a rule added at
+// the edge is still a difference.
+function matches(name, body, expected) {
+  if (sha256(body) === expected) return true;
+  if (name !== 'robots.txt') return false;
+  let rest = body.toString('utf8');
+  for (let line; (line = /^[ \t]*(?:#[^\n]*)?\r?\n/.exec(rest)); ) {
+    rest = rest.slice(line[0].length);
+    if (sha256(Buffer.from(rest)) === expected) return true;
+  }
+  return false;
+}
 async function compareFiles(value, base, play) {
   const entries = Object.entries(value.files).map(([name, hash]) => onPlayer(name) ? [name, name.slice('player/'.length), hash, play] : [name, name, hash, base]);
   entries.push(['/', '', value.files['index.html'], base]);
@@ -60,7 +73,7 @@ async function compareFiles(value, base, play) {
         if (response.status !== 200) {
           await response.body?.cancel();
           differences.push(name + ' (HTTP ' + response.status + ')');
-        } else if (sha256(Buffer.from(await response.arrayBuffer())) !== expected) differences.push(name);
+        } else if (!matches(name, Buffer.from(await response.arrayBuffer()), expected)) differences.push(name);
       } catch (error) { differences.push(name + ' (' + error.message + ')'); }
     }
   }));

@@ -44,6 +44,9 @@ function build(target, play, pin) {
   write('games/index.html', pages.gallery(site));
   for (const id of Object.keys(pin.games)) write('games/' + id + '/index.html', pages.game(site, id));
   write('made-with-ai/index.html', pages.madeWithAi(site));
+  write('robots.txt', pages.robots(site));
+  write('sitemap.xml', pages.sitemap(site));
+  write('llms.txt', pages.llms(site));
   // The pin, published as it was used, without the notes that only the pages need.
   write('games.json', JSON.stringify({ repository: pin.repository, commit: pin.commit,
     games: Object.fromEntries(Object.entries(pin.games).map(([id, g]) => [id, { files: g.files }])) }, null, 2) + '\n');

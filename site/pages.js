@@ -4,6 +4,7 @@
  * the page policy forbids both.
  * The Console look is GPT-6's (OpenAI, in Codex). These pages extend it and
  * were written by Claude (Anthropic) in Claude Code. */
+const { PORTAL: ORIGIN } = require('../tools/lib/headers.js');
 const STARTER = 'https://github.com/hocuspocket/starter-esp32-s3';
 const PORTAL = 'https://github.com/hocuspocket/portal';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,7 +15,12 @@ function policy(site) {
     'connect-src https://raw.githubusercontent.com; frame-src ' + site.play + "; base-uri 'none'; form-action 'none'";
 }
 
-function head(site, title, description) {
+// Structured data for search engines, as a data block: the page policy does not run it.
+const ld = data => JSON.stringify(Object.assign({ '@context': 'https://schema.org' }, data)).replace(/</g, '\\u003c');
+
+// `at` is the page's path; links to the page elsewhere name the production address, whatever the build.
+function head(site, title, description, at, data) {
+  const url = ORIGIN + at;
   return `<!doctype html>
 <html lang="en-GB">
 <head>
@@ -24,6 +30,14 @@ function head(site, title, description) {
   <meta name="theme-color" content="#f7f8f5">
   <meta name="description" content="${esc(description)}">
   <title>${esc(title)}</title>
+  <link rel="canonical" href="${esc(url)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hocus Pocket">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="${esc(title)}">
+  <meta property="og:description" content="${esc(description)}">
+  <meta property="og:url" content="${esc(url)}">
+  <script type="application/ld+json">${ld(Object.assign({ url, description }, data))}</script>
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -95,7 +109,8 @@ function home(site) {
   const rows = Object.values(site.pin.games).map(({ cart: c }) =>
     `<li><a href="/games/${esc(c.id)}/">${esc(c.title)}</a><p>${esc(c.tagline)}</p><p class="made">${list(c.made_with)}</p></li>`).join('\n        ');
   const count = Object.keys(site.pin.games).length;
-  return head(site, 'Hocus Pocket | The console', 'Hocus Pocket is an open pocket console. Play the games, meet the hardware and make a game with an AI agent.') +
+  return head(site, 'Hocus Pocket | The console', 'Hocus Pocket is an open pocket console. Play the games, meet the hardware and make a game with an AI agent.',
+    '/', { '@type': 'WebSite', name: 'Hocus Pocket', inLanguage: 'en-GB' }) +
     masthead('home') + `  <main id="main">
     <section class="hero" aria-labelledby="intro">
       <div class="intro"><h1 id="intro">An open<br>pocket console.</h1><p>ESP32-S3<br>Made with AI.</p></div>
@@ -150,7 +165,9 @@ function gallery(site) {
           ${credits(cart)}
         </div>
       </li>`).join('\n      ');
-  return head(site, 'The games | Hocus Pocket', 'Every game on Hocus Pocket, playing in your browser straight from its repository on GitHub.') +
+  return head(site, 'The games | Hocus Pocket', 'Every game on Hocus Pocket, playing in your browser straight from its repository on GitHub.',
+    '/games/', { '@type': 'CollectionPage', name: 'The games', mainEntity: { '@type': 'ItemList', itemListElement:
+      Object.values(site.pin.games).map(({ cart }, i) => ({ '@type': 'ListItem', position: i + 1, name: cart.title, url: ORIGIN + '/games/' + cart.id + '/' })) } }) +
     masthead('games') + `  <main id="main">
     <section class="page-head"><h1>The games</h1><p>Each one plays here from its repository on GitHub.<br>The portal keeps no copy.</p></section>
     <ul class="cards">
@@ -161,11 +178,20 @@ function gallery(site) {
 ` + tail(site, Object.keys(site.pin.games));
 }
 
+// What a search engine may say about a game: only what its cart.json says.
+function videoGame(cart) {
+  const data = { '@type': 'VideoGame', name: cart.title, description: cart.tagline, gamePlatform: ['Web browser', 'Hocus Pocket'],
+    applicationCategory: 'GameApplication', isAccessibleForFree: true, author: [].concat(cart.by || []).map(name => ({ '@type': 'Person', name })) };
+  if (/^[A-Za-z0-9.+-]+$/.test(cart.license || '')) data.license = 'https://spdx.org/licenses/' + cart.license + '.html';
+  return data;
+}
+
 function game(site, id) {
   const { cart, help } = site.pin.games[id];
   const folder = STARTER + '/tree/' + site.pin.commit + '/games/' + id;
   const others = Object.values(site.pin.games).filter(g => g.cart.id !== id).map(g => `<a href="/games/${esc(g.cart.id)}/">${esc(g.cart.title)}</a>`).join(' ');
-  return head(site, cart.title + ' | Hocus Pocket', cart.title + ': ' + cart.tagline + '. Play it in your browser on Hocus Pocket.') +
+  return head(site, cart.title + ' | Hocus Pocket', cart.title + ': ' + cart.tagline + '. Play it in your browser on Hocus Pocket.',
+    '/games/' + id + '/', videoGame(cart)) +
     masthead('games') + `  <main id="main">
     <section class="hero game-page" aria-labelledby="game-title">
       <p class="crumb"><a href="/games/">The games</a></p>
@@ -197,7 +223,8 @@ function game(site, id) {
 function madeWithAi(site) {
   const games = Object.values(site.pin.games).map(({ cart }) =>
     `<tr><th scope="row"><a href="/games/${esc(cart.id)}/">${esc(cart.title)}</a></th><td>${list(cart.made_with)}</td><td>${list(cart.by)}</td></tr>`).join('\n          ');
-  return head(site, 'Made with AI | Hocus Pocket', 'Which AI model made which part of Hocus Pocket, and who answers for it.') +
+  return head(site, 'Made with AI | Hocus Pocket', 'Which AI model made which part of Hocus Pocket, and who answers for it.',
+    '/made-with-ai/', { '@type': 'AboutPage', name: 'Made with AI' }) +
     masthead('ai') + `  <main id="main">
     <section class="page-head"><h1>Made with AI</h1><p>Models write much of this project.<br>We say which, and where.</p></section>
     <section class="note-section"><h2>The rule</h2><div><p>People decide what gets made, test it and answer for it. Models write a great deal of the code, the documents and the games. Every game says what made it, in the <code>made_with</code> line of its <code>cart.json</code>.</p></div></section>
@@ -225,4 +252,46 @@ function madeWithAi(site) {
 ` + tail(site, []);
 }
 
-module.exports = { home, gallery, game, madeWithAi, policy };
+// Every page, by path. The sitemap lists these and the browser checks visit them.
+const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/made-with-ai/'];
+
+// The files for crawlers and agents. Plain ASCII: the web server names no character set for them.
+function robots() {
+  return 'User-agent: *\nDisallow:\n\nSitemap: ' + ORIGIN + '/sitemap.xml\n';
+}
+
+function sitemap(site) {
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    paths(site.pin).map(at => '  <url><loc>' + esc(ORIGIN + at) + '</loc></url>\n').join('') + '</urlset>\n';
+}
+
+// The llms.txt format (https://llmstxt.org): a title, a one-paragraph summary, then lists of links.
+function llms(site) {
+  const plain = value => Array.isArray(value) ? value.join('; ') : (value || 'not recorded');
+  const games = Object.values(site.pin.games).map(({ cart }) =>
+    `- [${cart.title}](${ORIGIN}/games/${cart.id}/): ${cart.tagline}. Made with ${plain(cart.made_with)}. Licence ${plain(cart.license)}.`).join('\n');
+  return `# Hocus Pocket
+
+> An open pocket console built on the ESP32-S3. A game is one JavaScript file that runs in a browser and on the console. AI models write much of the code, the documents and the games; people decide what gets made, test it and answer for it.
+
+This site plays each game straight from the starter repository on GitHub, at commit ${site.pin.commit.slice(0, 12)}. The visitor's browser checks every file against its SHA-256 before a sealed player with no network runs it. The site keeps no copy of any game. Firmware installs and listings from other people are not open yet.
+
+## The games
+
+${games}
+
+## Make a game
+
+- [The starter](${STARTER}): fork it to make your own game
+- [The Spellbook](${STARTER}/blob/main/spellbook/SPELLBOOK.md): the whole machine, described for an AI agent
+- [AGENTS.md](${STARTER}/blob/main/AGENTS.md): what an agent working in the starter must do
+
+## About this site
+
+- [Made with AI](${ORIGIN}/made-with-ai/): which model made which part, and who directed it
+- [The pin](${ORIGIN}/games.json): the starter commit and the file hashes this site was built from
+- [This site's source](${PORTAL}): AGPL-3.0
+`;
+}
+
+module.exports = { home, gallery, game, madeWithAi, policy, paths, robots, sitemap, llms };

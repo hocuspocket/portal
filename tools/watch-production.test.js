@@ -9,7 +9,7 @@ const { watchProduction } = require('./watch-production');
 const { HEADERS } = require('./lib/headers');
 const now = Date.UTC(2026, 11, 2, 22);
 const latestFiles = { 'index.html': '<h1>Latest</h1>', 'app.js': 'latest();', 'style.css': 'body{}',
-  'player/frame.html': '<canvas></canvas>', 'player/frame.js': 'frame();' };
+  'player/frame.html': '<canvas></canvas>', 'player/frame.js': 'frame();', 'robots.txt': 'User-agent: *\nDisallow:\n' };
 const previousFiles = { 'index.html': '<h1>Previous</h1>', 'app.js': 'previous();', 'old.txt': 'still needed' };
 function makeManifest(release, files) {
   return { schema: 1, release, sequence: Number(release.slice(1)), commit: 'a'.repeat(40), commit_time: 0,
@@ -71,6 +71,25 @@ test('one changed byte fails even within the update window', async t => {
   const f = await fixture(t, { files: { 'app.js': 'Latest();' } }), result = await f.run();
   assert.equal(result.ok, false); assert.deepEqual(result.differences, ['app.js']);
   assert(f.requests.includes('/site/style.css'), 'checks the rest of the release');
+});
+const NOTICE = '# As a condition of accessing this website...\n\n#   search: building a search index\n\n';
+test('robots.txt with comment lines in front of it, as Cloudflare serves it, passes', async t => {
+  const f = await fixture(t, { files: { 'robots.txt': NOTICE + latestFiles['robots.txt'] } }), result = await f.run();
+  assert.equal(result.ok, true, JSON.stringify(result.differences));
+});
+for (const [what, text] of [
+  ['a rule in front', NOTICE + 'User-agent: GPTBot\nDisallow: /\n\n' + latestFiles['robots.txt']],
+  ['a rule after', NOTICE + latestFiles['robots.txt'] + 'Disallow: /\n'],
+  ['a changed rule', NOTICE + 'User-agent: *\nDisallow: /\n']
+]) {
+  test('robots.txt with ' + what + ' fails', async t => {
+    const f = await fixture(t, { files: { 'robots.txt': text } }), result = await f.run();
+    assert.equal(result.ok, false); assert.deepEqual(result.differences, ['robots.txt']);
+  });
+}
+test('comment lines in front of any other file fail', async t => {
+  const f = await fixture(t, { files: { 'style.css': '# note\n' + latestFiles['style.css'] } }), result = await f.run();
+  assert.equal(result.ok, false); assert.deepEqual(result.differences, ['style.css']);
 });
 test('previous release and latest five minutes old passes, pending', async t => {
   const result = await (await fixture(t, { behind: true })).run();

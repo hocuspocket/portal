@@ -193,7 +193,7 @@ async function player(browser, files) {
   } finally { await shut(context); }
 }
 
-const PATHS = ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/made-with-ai/'];
+const PATHS = require('../site/pages.js').paths(pin);
 const SIZES = [['wide', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]];
 // Open a page and wait until every screen on it has its game.
 async function visit(page, at) {
@@ -219,6 +219,12 @@ async function pagesCheck(browser, files, shots) {
         assert.equal(/(?:^|; )frame-src ([^;]*)/.exec(policy)[1], PLAY, at + ': frame-src');
         assert.equal(/(?:^|; )connect-src ([^;]*)/.exec(policy)[1], RAW, at + ': connect-src');
         assert.equal(await page.locator('h1').count(), 1, at + ': one main heading');
+        // What search engines and link previews read: the production address, and data that parses.
+        assert.equal(await page.$eval('link[rel="canonical"]', l => l.href), PORTAL + at, at + ': canonical');
+        assert.equal(await page.$eval('meta[property="og:url"]', m => m.content), PORTAL + at, at + ': og:url');
+        const data = JSON.parse(await page.$eval('script[type="application/ld+json"]', s => s.textContent));
+        assert.equal(data['@context'], 'https://schema.org', at + ': structured data');
+        assert.equal(data.url, PORTAL + at, at + ': structured data url');
         assert.match(await page.title(), /Hocus Pocket/, at);
         assert.equal(await page.locator('header nav a').count(), 3, at + ': navigation');
         for (const href of await page.$$eval('a[href^="/"]', links => links.map(a => a.getAttribute('href')))) {

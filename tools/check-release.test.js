@@ -73,6 +73,8 @@ for (const html of [
   '<script src="https&colon;//example.com/x.js"></script>',
   '<script src="&#104;ttps://example.com/x.js"></script>',
   '<link rel="preload" as="font" href="https://example.com/font.woff2">',
+  '<link rel="canonical stylesheet" href="https://example.com/x.css">',
+  '<link rel="canonical" href="https://hocuspocket.com/" imagesrcset="https://example.com/image.png 1x">',
   '<img src="data:image/png;base64,AA">',
   '<img srcset="/shared/app.js 1x, https://example.com/image.png 2x">',
   '<style>body { background: url(https://example.com/image.png); }</style>'
@@ -80,6 +82,16 @@ for (const html of [
   test('foreign resource: ' + html, t => {
     const dir = fixture(t, [['index.html', html], ...good.slice(1)]);
     assert.throws(() => checkRelease(dir), /resource leaves the page origin/);
+  });
+}
+test('a canonical link may name the public address', t => {
+  const dir = fixture(t, [['index.html', '<link rel="canonical" href="https://hocuspocket.com/games/">'], ...good.slice(1)]);
+  assert.equal(checkRelease(dir).files.size, 3);
+});
+for (const href of ['javascript:alert(1)', 'http://hocuspocket.com/', '/games/', 'https://hocuspocket.com']) {
+  test('a canonical link that is not an https address: ' + href, t => {
+    const dir = fixture(t, [['index.html', '<link rel="canonical" href="' + href + '">'], ...good.slice(1)]);
+    assert.throws(() => checkRelease(dir), /a canonical link must be an https address/);
   });
 }
 test('missing resource in nested HTML', t => {

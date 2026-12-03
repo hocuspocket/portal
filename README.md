@@ -14,10 +14,14 @@ A release has two parts, and the House serves them on two domains:
 
 | Part | Served on | What it is |
 | --- | --- | --- |
-| everything outside `player/` | `hocuspocket.com` | the pages: `/`, `/games/`, `/games/<id>/`, `/made-with-ai/` |
+| everything outside `player/` | `hocuspocket.com` | the pages: `/`, `/games/`, `/games/<id>/`, `/made-with-ai/`; and `robots.txt`, `sitemap.xml`, `llms.txt` |
 | `player/` | `play.hocus-pocket.com` | the sealed player: one page, one script, one stylesheet, the starter's licences |
 
 No game is in a release. `games.json` pins one commit of [the starter](https://github.com/hocuspocket/starter-esp32-s3) and the SHA-256 of every game file at that commit. `tools/check-release.js` refuses an archive that carries any of those files.
+
+Every page names its address on `hocuspocket.com` (a canonical link and `og:url`) and carries one block of schema.org data: `WebSite`, `CollectionPage`, `VideoGame` or `AboutPage`. A game's block says only what its `cart.json` says. The page policy does not run these blocks; they are data. `robots.txt` allows everything and names the sitemap, the sitemap lists every page, and `llms.txt` describes the project for language models in the [llms.txt format](https://llmstxt.org). These three are plain ASCII, because the House sends them without a character set. There is no feed yet, because nothing on the site is dated; it comes with the news page. Link previews have no picture until there are posters to make one from. `tools/build-site.test.js` holds all of this to the build.
+
+`tools/check-release.js` treats every `href` on a `<link>` as a file the page loads, and so refuses one that leaves the site. A link whose `rel` is exactly `canonical` loads nothing and is let through, provided it is an `https` address.
 
 The font is a Latin subset of Commissioner as WOFF2 (107 KB, down from 729 KB), made by `tools/subset-font.sh` and committed, so the build needs no font tool.
 
@@ -61,7 +65,7 @@ The browser checks serve the verified archive to Chromium as the two real domain
 | --- | --- |
 | `replay` | each game's tape, played in the sealed frame, reaches the picture hashes in the starter's golden files |
 | `player` | tape, pause, take-over, keyboard, the drawn pad, no sound before a key, Escape, reduced motion, the gallery |
-| `pages` | every page at two sizes: no error, no cookie, links resolve, nothing wider than a phone, only the three hosts |
+| `pages` | every page at two sizes: no error, no cookie, links resolve, nothing wider than a phone, only the three hosts, the canonical address and structured data |
 | `a11y` | an axe scan of every page and of the player in every frame: nothing serious or critical |
 | `budget` | the front page is playable within 5 s on a modelled slow 4G link with a processor four times slower, three times in a row |
 | `sealed`, `stuck` | the hostile game, and the game that never returns |
@@ -95,7 +99,7 @@ The deployer must verify the signed record against the expected repository and w
 
 ## Watching production
 
-`node tools/watch-production.js` checks the live site against the latest plain manifest download from `hocuspocket/portal`. It reads every listed file and `/` and compares SHA-256: the files under `player/` on `play.hocus-pocket.com`, the rest on `hocuspocket.com`. It checks the HTTP redirect, a missing path, and that each domain sends exactly the headers the browser checks ran with. It checks that the portal's domain answers 404 for the player's files and that the player's domain has no front page. Then it runs the replay, player, page and accessibility checks in a browser against the live site.
+`node tools/watch-production.js` checks the live site against the latest plain manifest download from `hocuspocket/portal`. It reads every listed file and `/` and compares SHA-256: the files under `player/` on `play.hocus-pocket.com`, the rest on `hocuspocket.com`. It checks the HTTP redirect, a missing path, and that each domain sends exactly the headers the browser checks ran with. It checks that the portal's domain answers 404 for the player's files and that the player's domain has no front page. Cloudflare puts its content-signal notice in front of `robots.txt`, so that one file passes when comment and blank lines are all that stand in front of the release's exact bytes; a rule added at the edge still fails. Then it runs the replay, player, page and accessibility checks in a browser against the live site.
 
 ```sh
 node tools/watch-production.js

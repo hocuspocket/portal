@@ -123,7 +123,12 @@ function checkResources(files) {
       }
       need(tag !== 'base', file + ': base elements are not supported');
       need(!attrs.has('srcdoc'), file + ': srcdoc is not supported');
+      // A canonical link names the page's public address and loads nothing. Only rel="canonical" alone
+      // is let through: any other relation beside it (stylesheet, preload, icon...) can load a file.
+      const canonical = tag === 'link' && (attrs.get('rel') || '').trim().toLowerCase() === 'canonical';
+      if (canonical) need(/^https:\/\/[^/\s"'<>]+\/[^\s"'<>]*$/.test(entities(attrs.get('href') || '')), file + ': a canonical link must be an https address');
       for (const [name, raw] of attrs) {
+        if (canonical && name === 'href') continue;
         if (name === 'src' || name === 'poster' || ((name === 'href' || name === 'xlink:href') && tag !== 'a')) resource(entities(raw), file);
         if (name === 'srcset' || name === 'imagesrcset') {
           for (const candidate of entities(raw).split(',')) resource(candidate.trim().split(/\s+/)[0], file);
