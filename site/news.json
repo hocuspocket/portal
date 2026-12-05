@@ -1,5 +1,18 @@
 [
   {
+    "id": "red-tape-paintings-on-the-console",
+    "date": "2026-12-05",
+    "title": "Red Tape's paintings on the console",
+    "text": [
+      "The paintings came next, the same evening. Red Tape's ten story panels and Tally's victory pose are on the console's SD card now. Each panel is read the first time it shows and pans slowly, as it does in the browser.",
+      "On an ES3N28P, Red Tape played its four seasons through, from the first story panel to ALL RETURNS FILED. Without the files on its card, the console draws the street itself, as before."
+    ],
+    "links": [
+      { "href": "https://github.com/hocuspocket/arcade/blob/main/docs/PORTS.md", "text": "How it was ported" },
+      { "href": "/games/red-tape/", "text": "Play Red Tape" }
+    ]
+  },
+  {
     "id": "encore-and-starter-v0-3-1",
     "date": "2026-12-05",
     "title": "Encore, and the starter's v0.3.1",
