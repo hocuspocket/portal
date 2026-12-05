@@ -295,6 +295,20 @@ function madeWithAi(site) {
 ` + tail(site, []);
 }
 
+// The page the web server answers a missing address with (error_page in the server's nginx.conf).
+// Not in the sitemap, and search engines are asked to leave it out.
+function notFound(site) {
+  const games = Object.values(site.pin.games).map(({ cart }) => `<a href="/games/${esc(cart.id)}/">${esc(cart.title)}</a>`).join(' ');
+  return head(site, 'Not found | Hocus Pocket', 'There is no page at this address on Hocus Pocket.', '/404.html', { '@type': 'WebPage', name: 'Not found' })
+    .replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n  <meta name="viewport"') +
+    masthead('') + `  <main id="main">
+    <section class="page-head"><h1>Not found</h1><p>There is no page at this address.<br>The games are all still here.</p></section>
+    <section class="note-section" aria-labelledby="lost-games"><h2 id="lost-games">The games</h2><div class="more-games">${games}</div></section>
+    <section class="note-section"><h2>Elsewhere</h2><div><p>Every game, playing, is on <a href="/games/">the games page</a>. What changed lately is in <a href="/news/">the news</a>.</p><a href="/">The front page</a></div></section>
+  </main>
+` + tail(site, []);
+}
+
 // The boards the starter builds for, as a visitor would recognise them.
 const BOARDS = {
   es3n28p: { title: 'LCDWIKI ES3N28P', about: 'A 2.8 inch screen, a speaker and a microSD slot on one ESP32-S3 board. Play with a Bluetooth keyboard, or wire a button pad to its I2C port.' },
@@ -431,4 +445,4 @@ ${games}
 `;
 }
 
-module.exports = { home, gallery, game, install, BOARDS, news, feed, madeWithAi, policy, paths, robots, sitemap, llms };
+module.exports = { home, gallery, game, install, BOARDS, news, feed, madeWithAi, notFound, policy, paths, robots, sitemap, llms };

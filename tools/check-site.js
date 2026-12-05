@@ -226,7 +226,8 @@ async function player(browser, files) {
   } finally { await shut(context); }
 }
 
-const PATHS = require('../site/pages.js').paths(pin);
+// The pages in the sitemap, and the page the web server answers a missing address with.
+const PATHS = require('../site/pages.js').paths(pin).concat(['/404.html']);
 const SIZES = [['wide', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]];
 // Open a page and wait until every screen on it has its game.
 async function visit(page, at) {
