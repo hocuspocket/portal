@@ -135,8 +135,11 @@ function route(el, address) {
   const url = media.files.get(rel);
   media.pending.delete(el);
   if (url) { srcOf(el).call(el, url); return; }
-  el.removeAttribute('src');
-  if (media.expect.has(rel)) media.pending.set(el, rel);
+  // A file of the game still on its way: the element waits for it.
+  if (media.expect.has(rel)) { el.removeAttribute('src'); media.pending.set(el, rel); return; }
+  // Anything else goes to the browser as asked, and the frame's policy (blob: only) refuses it
+  // with the error event a game would see anywhere else.
+  srcOf(el).call(el, address);
 }
 function addMedia(files) {
   if (!files || typeof files !== 'object') return;
@@ -180,8 +183,11 @@ function start(message) {
   function boot() {
     if (game) game.destroy();
     tick = 0; clearInput();
-    input = { held: {}, buf: {}, take(k) { if (this.buf[k] > 0) { this.buf[k] = 0; return true; } return false; },
-      peek(k) { return this.buf[k] > 0; } };
+    // take and peek close over buf rather than use this, as the console's own pad does:
+    // a game may keep them as bare functions (Paper Storm does).
+    const buf = {};
+    input = { held: {}, buf, take(k) { if (buf[k] > 0) { buf[k] = 0; return true; } return false; },
+      peek(k) { return buf[k] > 0; } };
     BUTTONS.forEach(k => { input.held[k] = false; input.buf[k] = 0; });
     let def;
     scope = { ROM: { font: { glyphs: GLYPHS }, register(d) { def = d; } } };

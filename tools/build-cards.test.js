@@ -15,7 +15,9 @@ function copy(t, change) {
   for (const p of ['tools/build-cards.js', 'tools/lib/sources.js', 'games.json', 'vendor/starter', 'site/cards'])
     fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
   change(dir);
-  return spawnSync(process.execPath, [path.join(dir, 'tools/build-cards.js'), '--check'], { encoding: 'utf8' });
+  // The games from other repositories are read from this checkout's sources/ (tools/fetch-sources.sh).
+  const env = { ...process.env, HOCUS_SOURCES: process.env.HOCUS_SOURCES || path.join(root, 'sources') };
+  return spawnSync(process.execPath, [path.join(dir, 'tools/build-cards.js'), '--check'], { encoding: 'utf8', env });
 }
 
 test('the committed cards pass', t => {

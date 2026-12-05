@@ -73,7 +73,8 @@ const shut = context => Promise.race([context.close().catch(() => {}), new Promi
 const state = (page, slot) => page.evaluate(id => window.HocusHost && window.HocusHost.state(id), slot);
 const inspect = (page, slot) => page.evaluate(id => window.HocusHost.inspect(id), slot);
 async function settled(page, slot) {
-  await page.waitForFunction(id => { const s = window.HocusHost && window.HocusHost.state(id); return s && (s.loaded || s.failed); }, slot, { timeout: 30000 });
+  try { await page.waitForFunction(id => { const s = window.HocusHost && window.HocusHost.state(id); return s && (s.loaded || s.failed); }, slot, { timeout: 30000 }); }
+  catch (e) { throw new Error(slot + ' did not load in 30 s: ' + JSON.stringify(await state(page, slot).catch(() => null))); }
   return state(page, slot);
 }
 function onlyOurHosts(log, what) {
@@ -94,7 +95,9 @@ async function replay(browser, files) {
     } });
     try {
       await page.goto(PORTAL + '/games/' + id + '/');
-      await page.waitForFunction(() => window.__proof, null, { timeout: 120000 });
+      try { await page.waitForFunction(() => window.__proof, null, { timeout: 120000 }); } catch (e) {
+        throw new Error(id + ': no proof from the sealed frame. Player: ' + JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('.screen[data-game]'), el => window.HocusHost && window.HocusHost.state(el.id))).catch(() => null)) + '. Page: ' + errors.join(' | '));
+      }
       const got = await page.evaluate(() => window.__proof);
       const tape = JSON.parse(sources.read(pin, id, 'tape.json'));
       if (sources.isCanvas(pin, id)) {
@@ -195,10 +198,21 @@ async function player(browser, files) {
   try {
     await page.goto(PORTAL + '/games/');
     const ids = Object.keys(pin.games);
-    for (const id of ids) assert.equal((await settled(page, 'g-' + id)).failed, null);
+    // Screens further down mount as they come near the window: scroll to each in turn.
+    for (const id of ids) {
+      await page.locator('#g-' + id).scrollIntoViewIfNeeded();
+      assert.equal((await settled(page, 'g-' + id)).failed, null);
+    }
+    // The site scrolls smoothly, so a click that scrolls first can land before the page stops moving.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
     await page.locator('#g-' + ids[0] + ' iframe').click();
-    await page.waitForFunction(id => window.HocusHost.state(id).live, 'g-' + ids[0]);
-    for (const id of ids.slice(1)) await page.waitForFunction(other => window.HocusHost.state(other).paused, 'g-' + id);
+    try { await page.waitForFunction(id => window.HocusHost.state(id).live, 'g-' + ids[0], { timeout: 10000 }); }
+    catch (e) { throw new Error('g-' + ids[0] + ' did not go live when clicked: ' + JSON.stringify(await state(page, 'g-' + ids[0])) + ' ' + errors.join(' | ')); }
+    for (const id of ids.slice(1)) {
+      try { await page.waitForFunction(other => window.HocusHost.state(other).paused, 'g-' + id, { timeout: 10000 }); }
+      catch (e) { throw new Error('g-' + id + ' did not pause when another screen was taken over: ' + JSON.stringify(await state(page, 'g-' + id))); }
+    }
     assert.deepEqual(errors, []);
     console.log('ok gallery: ' + ids.length + ' screens play; taking one over pauses the rest');
   } finally { await shut(context); }
@@ -490,7 +504,7 @@ async function installCheck(browser, files) {
     console.log(live ? 'ok browser checks used the live site, ' + PORTAL + ' and ' + PLAY
       : 'ok browser checks used the verified release archive on its real origins, with no network');
   } catch (error) {
-    console.error('FAIL ' + error.message);
+    console.error('FAIL ' + (process.env.HOCUS_STACK ? error.stack : error.message));
     process.exitCode = 1;
   } finally {
     if (browser) await Promise.race([browser.close().catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);

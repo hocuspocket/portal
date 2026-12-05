@@ -200,7 +200,7 @@
       showStatus(game);
       window.dispatchEvent(new CustomEvent('hocus:loaded', { detail: { id: game.id, slot: game.slot.id } }));
     }
-    else if (m.t === 'error') fail(game, game.loaded ? 'game' : 'frame');
+    else if (m.t === 'error') { game.error = String(m.message || '').slice(0, 200); fail(game, game.loaded ? 'game' : 'frame'); }
     // A take-over or an Escape only counts while the visitor is in that screen, so a game
     // cannot pause the other screens or pull the keyboard's focus around the page by itself.
     else if ((m.t === 'takeover' || m.t === 'escape') && document.activeElement !== game.frame) return;
@@ -249,6 +249,6 @@
         tell(game, { t: 'inspect', n });
       });
     },
-    state(slotId) { const g = games.find(x => x.slot.id === slotId); return g ? { loaded: g.loaded, failed: g.failed, live: g.live, paused: g.paused, beatAge: Date.now() - g.beat } : null; }
+    state(slotId) { const g = games.find(x => x.slot.id === slotId); return g ? { loaded: g.loaded, failed: g.failed, live: g.live, paused: g.paused, error: g.error || null, beatAge: Date.now() - g.beat } : null; }
   };
 })();
