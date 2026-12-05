@@ -1,5 +1,18 @@
 [
   {
+    "id": "starter-v0-2-0",
+    "date": "2026-12-05",
+    "title": "The starter's v0.2.0",
+    "text": [
+      "In Scarf Trick a second turn pressed between steps now waits for the next step instead of being lost, and banking the pot shows how much it was worth.",
+      "The firmware no longer takes another chip at the pad's address for a pad, so a board with a different button chip does not read seven buttons as held. The install page now writes v0.2.0."
+    ],
+    "links": [
+      { "href": "https://github.com/hocuspocket/starter-esp32-s3/releases/tag/v0.2.0", "text": "Release v0.2.0" },
+      { "href": "/install/", "text": "Install the console" }
+    ]
+  },
+  {
     "id": "eight-games-from-the-arcade",
     "date": "2026-12-05",
     "title": "Eight games from the arcade",

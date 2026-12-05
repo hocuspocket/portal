@@ -1,12 +1,14 @@
-Starter commit: 91a7196a0deb4e69a67689787fa391fd5dfb089e8a1527697c612faacbaaed02
+Starter commit: d03b0f189dc09b4494aacc6fe6faf26e5b92822d7fe12a58bd8306986136f0d5
 Files copied from the working tree. SHA-256 records their exact bytes.
 Only runtime/console-shim.js, glyphs.json and the licences reach the site. games/ and tools/ are for the checks.
-tools/clip.js is from starter commit 2b9261c523bd (not yet on GitHub), the first with it; games/, runtime/, tools/sim-common.js, tools/carts.js, hocus.json and index.html are identical at both commits. It makes the share pictures (tools/build-cards.js).
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  LICENSE
 9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411  LICENSES/CC-BY-4.0.txt
 c1432111d0aeefc9d1ced8105d2d4ed07d5dcb1fd43abb5d4616c4f9ef96e08f  LICENSES/CERN-OHL-W-2.0.txt
 59746d6285ffa44bfc7ecada352aa5d6a20dc8eab418a60ce091cc739012c135  LICENSES/MIT-0.txt
-9e78c9cc2056f1b2cf4be5999b306691ce9a3ef95301dbfc7a9ee865eab5a1d7  NOTICE
+3173acd82f8c6159b5b1037b539fcbd4edff68e65c2ea8b9412b5a5ca97b08ff  LICENSES/OFL-ArchivoBlack.txt
+7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da  LICENSES/OFL-IBMPlexMono.txt
+7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da  LICENSES/OFL-IBMPlexSans.txt
+e7f981c057862b090df0ad22d892f4b5a8969f0cb6d1843917f4a998c9ff119c  NOTICE
 6530ddd01735fe708d9603eca9995a85e48b68d511a930329a1705b32ee8a008  games/curtain-call/assets.js
 46353997b80b3f17a329fd4f70060c260c7dc9deb3f51488048140cb6295001f  games/curtain-call/cart.json
 69516e14bbc338afac691ea6b3f4de23d06ae8bc9a4285fec106ccf065ae7269  games/curtain-call/game.js
@@ -14,13 +16,13 @@ c1432111d0aeefc9d1ced8105d2d4ed07d5dcb1fd43abb5d4616c4f9ef96e08f  LICENSES/CERN-
 01e37c38738585a17f41731bd49ec98693a927e584a8a2507ccc4fd5c6a6e1e3  games/curtain-call/tape.json
 e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43  games/scarf-trick/assets.js
 251db808cdab16109f89201338d6451efe56524bfd36b6e2951005d61e057bb7  games/scarf-trick/cart.json
-be73433ff10365cecdc1cd5b4c7aa6a246da9b586018990bf56472fa441762e5  games/scarf-trick/game.js
-d12bd7f9cb67c3933cc49004f7f1404d432bebeaeda4d9eb34e826ce6bfe87bd  games/scarf-trick/golden.json
+41db7af63f04b67f583850aba781b9be4731ab191f194bf9e542048f3b10a10a  games/scarf-trick/game.js
+4401d4c32dd0254780dba696ca58aede23e8435deb84726bd022e1a4eb6b9e67  games/scarf-trick/golden.json
 d58b19e7847a510f5df3406354bc2b2a51a9c4a623537b53db40fef9ee3033a4  games/scarf-trick/tape.json
-a13f69b50b18c7b531a696e6e2947f39b8a479109f19a99fdd3726496fcd703f  hocus.json
-Font source SHA-256: 602fbb6161fb0ded843c29e5c93b1321229887df2725aa2ad3d3189fa22eb167  index.html
-828c8704053a0ce00dc45d2845cf22569a216d3ed1aaf5cdf6e00094d5d5afe2  index.html (font table only)
+1066374e5df1dd00c44472cc2690078168a28d17383cf03f0e0b786b3471d97b  hocus.json
 ce175ad8ae462b1fffb6c35bfa7bfb895dd0e0fc739caefa5328d704ebef4b3a  runtime/console-shim.js
-253c3b65cba9430c3b3fad6443fc7b0698ce8212d0fdfe4c54c06346b2c7848a  tools/carts.js
+99a6a5e432430a1eb4da26da8c726cc56571d9975d53b3d6a8daf5f462a38054  tools/carts.js
 02c6eaf73d285f387cf2353798af74ca6af516bec754c7ec8887fee5451ba7da  tools/clip.js
 535ec001a387b26eb088de2587bb9d960243434f9059983eca51518b0feaac3e  tools/sim-common.js
+828c8704053a0ce00dc45d2845cf22569a216d3ed1aaf5cdf6e00094d5d5afe2  index.html (font table only)
+Font source SHA-256: f16271636072ced299aba67cc77df2da88f26e83ad7dd06103dccdebe3f06139  index.html

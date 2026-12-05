@@ -1,8 +1,15 @@
 {
   "standard": 1,
   "platform": "esp32-s3",
-  "boards": ["es3n28p", "devkitc"],
+  "boards": [
+    "es3n28p",
+    "devkitc"
+  ],
   "console_spec": 1,
-  "starter_version": "0.1.0",
-  "carts": ["scarf-trick", "curtain-call"]
+  "starter_version": "0.2.0",
+  "carts": [
+    "scarf-trick",
+    "curtain-call"
+  ],
+  "console_digest": "ed061c716dfcf0e0c381e12bf230073706eb99ac80506d0ede3bbb25f36c2ebe"
 }

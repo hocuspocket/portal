@@ -1,6 +1,6 @@
 {
   "repository": "hocuspocket/starter-esp32-s3",
-  "commit": "91a7196a0deb4e69a67689787fa391fd5dfb089e8a1527697c612faacbaaed02",
+  "commit": "d03b0f189dc09b4494aacc6fe6faf26e5b92822d7fe12a58bd8306986136f0d5",
   "featured": "scarf-trick",
   "games": {
     "scarf-trick": {
@@ -21,7 +21,7 @@
       "files": {
         "assets.js": "e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43",
         "cart.json": "251db808cdab16109f89201338d6451efe56524bfd36b6e2951005d61e057bb7",
-        "game.js": "be73433ff10365cecdc1cd5b4c7aa6a246da9b586018990bf56472fa441762e5",
+        "game.js": "41db7af63f04b67f583850aba781b9be4731ab191f194bf9e542048f3b10a10a",
         "tape.json": "d58b19e7847a510f5df3406354bc2b2a51a9c4a623537b53db40fef9ee3033a4"
       }
     },
