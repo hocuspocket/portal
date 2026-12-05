@@ -74,6 +74,25 @@ function source(site, id) {
 }
 const rawOf = from => 'https://raw.githubusercontent.com/' + from.repository + '/' + from.commit + '/';
 
+// The repositories the games come from, in the pin's order, each with its commit and its games.
+// The pin's own repository is "the starter"; another is called by its name, "the arcade".
+function sources(site) {
+  const out = [];
+  for (const id of Object.keys(site.pin.games)) {
+    const from = source(site, id);
+    let group = out.find(g => g.repository === from.repository);
+    if (!group) {
+      group = { ...from, ids: [], name: from.repository === site.pin.repository ? 'the starter' : 'the ' + from.repository.split('/')[1] };
+      out.push(group);
+    }
+    group.ids.push(id);
+  }
+  return out;
+}
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const howMany = n => WORDS[n] || String(n);
+const gamesFrom = site => sources(site).map(g => howMany(g.ids.length) + ' from ' + g.name).join(' and ');
+
 // The data a page's player needs: where the frame lives, where the games are, and what each file must hash to.
 function tail(site, ids) {
   const games = {};
@@ -158,7 +177,7 @@ function home(site) {
       </div>
     </section>
     <section class="games-section" id="games" aria-labelledby="games-heading">
-      <div class="section-intro"><h2 id="games-heading">The games</h2><p>${count === 2 ? 'Two games' : count + ' games'} in the starter.<br>The catalogue is not open yet.</p></div>
+      <div class="section-intro"><h2 id="games-heading">The games</h2><p>${esc(howMany(count).replace(/^./, c => c.toUpperCase()))} games: ${esc(gamesFrom(site))}.<br>The catalogue is not open yet.</p></div>
       <ul class="game-rows">
         ${rows}
       </ul>
@@ -304,7 +323,7 @@ function install(site) {
     <section class="page-head"><h1>Install the console</h1><p>Put Hocus Pocket ${esc(fw.release)} on your board from this page.<br>It needs Chrome or Edge on a computer, and a USB cable.</p></section>
     <section class="note-section"><h2>Before you start</h2><div>
       <p>Installing replaces whatever the board runs now. A board that already runs Hocus Pocket keeps its saved scores, unless you choose to erase it when the installer asks.</p>
-      <p>This release carries every game in the starter: ${Object.values(site.pin.games).map(({ cart }) => esc(cart.title)).join(' and ')}.</p>
+      <p>This release carries the starter's games: ${Object.values(site.pin.games).filter(g => !g.repository).map(({ cart }) => esc(cart.title)).join(' and ')}. The other games on this site play in the browser; their firmware is not offered here yet.</p>
       <p class="unavailable">Nobody has installed this release from this page on a real board yet. If it fails, <a href="${STARTER}/blob/main/docs/BUILDING-FIRMWARE.md">the starter's firmware guide</a> shows how to flash from a terminal, and <a href="${STARTER}/issues">an issue</a> tells us.</p>
     </div></section>
     ${boards}
@@ -390,7 +409,7 @@ function llms(site) {
 
 > An open pocket console built on the ESP32-S3. A game is one JavaScript file that runs in a browser and on the console. AI models write much of the code, the documents and the games; people decide what gets made, test it and answer for it.
 
-This site plays each game straight from the starter repository on GitHub, at commit ${site.pin.commit.slice(0, 12)}. The visitor's browser checks every file against its SHA-256 before a sealed player with no network runs it. The site keeps no copy of any game. The console's firmware can be installed from the browser at /install/; listings from other people are not open yet.
+This site plays each game straight from its repository on GitHub, at a pinned commit: ${sources(site).map(g => howMany(g.ids.length) + ' from ' + g.name + ' (' + g.repository + ') at ' + g.commit.slice(0, 12)).join(', and ')}. The visitor's browser checks every file against its SHA-256 before a sealed player with no network runs it. The site keeps no copy of any game. The console's firmware can be installed from the browser at /install/; listings from other people are not open yet.
 
 ## The games
 
@@ -407,7 +426,7 @@ ${games}
 - [Install the console](${ORIGIN}/install/): the starter's firmware release, written to an ESP32-S3 board over Web Serial after a SHA-256 check in the browser
 - [News](${ORIGIN}/news/): what changed, newest first; also [as Atom](${ORIGIN}/news/feed.xml)
 - [Made with AI](${ORIGIN}/made-with-ai/): which model made which part, and who directed it
-- [The pin](${ORIGIN}/games.json): the starter commit and the file hashes this site was built from
+- [The pin](${ORIGIN}/games.json): the commits and the file hashes this site was built from
 - [This site's source](${PORTAL}): AGPL-3.0
 `;
 }
