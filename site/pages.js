@@ -105,7 +105,7 @@ function tail(site, ids) {
   }
   const data = { play: site.play, raw: rawOf(site.pin), games };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return `  <footer><a class="wordmark" href="/">Hocus Pocket</a><p>An open pocket console.</p><a href="/news/">News</a><a href="${PORTAL}">This site's source (AGPL-3.0)</a><a href="${STARTER}">The starter on GitHub</a></footer>
+  return `  <footer><a class="wordmark" href="/">Hocus Pocket</a><p>An open pocket console.</p><a href="/news/">News</a><a href="/press/">Press</a><a href="${PORTAL}">This site's source (AGPL-3.0)</a><a href="${STARTER}">The starter on GitHub</a></footer>
   <noscript><p class="noscript">The games need JavaScript. You can still read the page and open the starter on GitHub.</p></noscript>
 ${ids.length ? `  <script type="application/json" id="hocus-data">${json}</script>\n  <script src="/host.js"></script>\n` : ''}</body>
 </html>
@@ -311,6 +311,43 @@ function notFound(site) {
 ` + tail(site, []);
 }
 
+// The press page: what someone writing about the games needs, from the pinned carts and nothing else.
+const LICENCES = {
+  'MIT-0': { name: 'MIT-0', text: 'MIT No Attribution: use it for anything, with or without credit.' },
+  'CC-BY-NC-4.0': { name: 'CC BY-NC 4.0', text: 'Creative Commons Attribution-NonCommercial 4.0: share and adapt it for non-commercial purposes, with credit and a link to the licence.' },
+};
+function creditLine(cart) {
+  const licence = LICENCES[cart.license];
+  return cart.title + ' by ' + [].concat(cart.by || []).join(' and ') + ', ' + (licence ? licence.name : cart.license) + '. ' + ORIGIN + '/games/' + cart.id + '/';
+}
+function press(site) {
+  const games = Object.values(site.pin.games).map(({ cart }) => {
+    const licence = LICENCES[cart.license];
+    return `<section class="note-section press-game" aria-labelledby="press-${esc(cart.id)}"><div>
+      <h2 id="press-${esc(cart.id)}">${esc(cart.title)}</h2>
+      <p class="tagline">${esc(cart.tagline)}</p>
+      ${credits(cart)}
+      <p>Credit line: <code class="credit-line">${esc(creditLine(cart))}</code></p>
+      ${licence ? `<p>${esc(licence.text)}</p>` : ''}
+    </div><div>
+      <a href="/cards/${esc(cart.id)}.png"><img class="press-shot" src="/cards/${esc(cart.id)}.png" width="1200" height="630" loading="lazy" alt="${esc(cart.title)} playing, with its name and what made it"></a>
+      <a href="/games/${esc(cart.id)}/">Play ${esc(cart.title)}</a>
+    </div></section>`;
+  }).join('\n    ');
+  return head(site, 'Press | Hocus Pocket', 'Pictures, credits and licences for writing about the Hocus Pocket games.',
+    '/press/', { '@type': 'WebPage', name: 'Press' }) +
+    masthead('press') + `  <main id="main">
+    <section class="page-head"><h1>Press</h1><p>Pictures, credits and licences<br>for each game on this site.</p></section>
+    <section class="note-section"><h2>Using these</h2><div>
+      <p>Each picture is 1200 by 630 pixels and shows the game in the middle of its tape. Open one to get the full size. A picture shows a game, so use it under that game's licence, below.</p>
+      <p>Every game plays in the browser at the address in its credit line, with nothing to install. The site has ${esc(howMany(Object.keys(site.pin.games).length))} games: ${esc(gamesFrom(site))}.</p>
+      <a href="/made-with-ai/">Which AI models made what</a>
+    </div></section>
+    ${games}
+  </main>
+` + tail(site, []);
+}
+
 // The boards the starter builds for, as a visitor would recognise them.
 const BOARDS = {
   es3n28p: { title: 'LCDWIKI ES3N28P', about: 'A 2.8 inch screen, a speaker and a microSD slot on one ESP32-S3 board. Play with a Bluetooth keyboard, or wire a button pad to its I2C port.' },
@@ -404,7 +441,7 @@ ${entries.map(e => `  <entry>
 }
 
 // Every page, by path. The sitemap lists these and the browser checks visit them.
-const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/install/', '/news/', '/made-with-ai/'];
+const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/install/', '/news/', '/made-with-ai/', '/press/'];
 
 // The files for crawlers and agents. Plain ASCII: the web server names no character set for them.
 function robots() {
@@ -442,9 +479,10 @@ ${games}
 - [Install the console](${ORIGIN}/install/): the starter's firmware release, written to an ESP32-S3 board over Web Serial after a SHA-256 check in the browser
 - [News](${ORIGIN}/news/): what changed, newest first; also [as Atom](${ORIGIN}/news/feed.xml)
 - [Made with AI](${ORIGIN}/made-with-ai/): which model made which part, and who directed it
+- [Press](${ORIGIN}/press/): a picture, the credits, a credit line and the licence for each game
 - [The pin](${ORIGIN}/games.json): the commits and the file hashes this site was built from
 - [This site's source](${PORTAL}): AGPL-3.0
 `;
 }
 
-module.exports = { home, gallery, game, install, BOARDS, news, feed, madeWithAi, notFound, policy, paths, robots, sitemap, llms };
+module.exports = { home, gallery, game, install, BOARDS, news, feed, madeWithAi, notFound, press, policy, paths, robots, sitemap, llms };

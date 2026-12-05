@@ -68,6 +68,7 @@ function build(target, play, pin, firmware) {
   for (const id of Object.keys(pin.games)) write('games/' + id + '/index.html', pages.game(site, id));
   write('made-with-ai/index.html', pages.madeWithAi(site));
   write('404.html', pages.notFound(site));
+  write('press/index.html', pages.press(site));
   write('install/index.html', pages.install(site));
   write('news/index.html', pages.news(site));
   write('news/feed.xml', pages.feed(site));
