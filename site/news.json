@@ -1,5 +1,18 @@
 [
   {
+    "id": "eight-games-from-the-arcade",
+    "date": "2026-12-05",
+    "title": "Eight games from the arcade",
+    "text": [
+      "Eight more games play on the portal: Red Tape, Paper Storm, Mileage Allowance, Tax Patrol, Final Demand, Shoebox, Ledger-on-Sea and Goal Seek. All eight are about UK tax and accounting, by socreative and komsky.",
+      "They live in a repository of their own, hocuspocket/arcade, under CC BY-NC 4.0, music included. The portal pins a commit and checks every file before it runs, as it does for the starter's games, and each game's page names its source and its music."
+    ],
+    "links": [
+      { "href": "/games/", "text": "The games" },
+      { "href": "https://github.com/hocuspocket/arcade", "text": "The arcade on GitHub" }
+    ]
+  },
+  {
     "id": "install-from-the-browser",
     "date": "2026-12-05",
     "title": "Install the console from your browser",

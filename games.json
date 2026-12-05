@@ -46,6 +46,411 @@
         "game.js": "69516e14bbc338afac691ea6b3f4de23d06ae8bc9a4285fec106ccf065ae7269",
         "tape.json": "01e37c38738585a17f41731bd49ec98693a927e584a8a2507ccc4fd5c6a6e1e3"
       }
+    },
+    "red-tape": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "red-tape",
+        "title": "RED TAPE",
+        "tagline": "Tally Marsh against the tax office",
+        "by": [
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code",
+          "Nano Banana Pro (Google), for the key art and story paintings"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1,
+        "music": "Made with Suno, CC BY-NC 4.0.",
+        "files": {
+          "scripts": [
+            "audio/sfx.js",
+            "story.js"
+          ],
+          "media": [
+            "audio/attract.mp3",
+            "audio/filed.mp3",
+            "audio/stage1.mp3",
+            "audio/stage2.mp3",
+            "audio/stage3.mp3",
+            "img/hero-win.png",
+            "img/hero.png",
+            "img/story/e1.png",
+            "img/story/e2.png",
+            "img/story/l1a.png",
+            "img/story/l1b.png",
+            "img/story/l2a.png",
+            "img/story/l2b.png",
+            "img/story/l3a.png",
+            "img/story/l3b.png",
+            "img/story/l4a.png",
+            "img/story/l4b.png"
+          ]
+        }
+      },
+      "help": "Walk the High Street with the D-pad. A hits, B jumps, and C serves a knocked-down agent their return before they get up. File eighteen returns before 31 January.",
+      "files": {
+        "cart.json": "cd6e1b188929fc5198acafccd4be548c1afc5f22c8a983785ed13661b30a9571",
+        "game.js": "bb4863c7f53cd8018c3a2e6d3ea563aca29d2c41622fb8cfbd064a083ec2b266",
+        "tape.json": "a60ed175dde1162e1c4afe016734b7f95dfed6f970d27d1fa247537ac520be44",
+        "audio/sfx.js": "fe065b2fb730b504a47fe4bdacb1e0ac199925909f20bc9090311f21116e4946",
+        "story.js": "e34d58d1d13dfe36e57ba0ed0656da7e76259688eac7b5469efe0e2dcf972882",
+        "audio/attract.mp3": "43bbc844d167fdaf4b1af000af4accd7f2aa5def7859284fbf0f0c03518e675b",
+        "audio/filed.mp3": "172dfb4822b72566999ee163c6518afca190aaa670a496293a698117bb627e55",
+        "audio/stage1.mp3": "d04720f3d13bf6b858317090c1a4e298ac9178dc5e126da8388011217534732e",
+        "audio/stage2.mp3": "59eeb77ca8969c3fd07882820846b3388cbbc5900f713880f18e7a315ad11d08",
+        "audio/stage3.mp3": "2922b9afdef7b2d84be32359e2ecd9b7b99229faf7bef4304cf7f0b5ddd9e99f",
+        "img/hero-win.png": "4c5fb0fffd9292271af10d1ba8b5675a343197c71496fc3433b6f505e90b9aa0",
+        "img/hero.png": "eba68f685c8dc2a76ebd32d230f735ea06b4c2e16a43539190f96e697ed4f825",
+        "img/story/e1.png": "509d9dbdcba3cc78651d6f2cb8c3310de55256198f71b18ffecb51332257b043",
+        "img/story/e2.png": "965c3bbe080f543367b3d516b853e06ab2a0c69a3fa7d89a4444ac788d51b9ec",
+        "img/story/l1a.png": "5f3bbec69e8bfe849b826123938ac1604eff232ee25cb6dfb4f4e4bee1e123d6",
+        "img/story/l1b.png": "df27840c12537897010157088245cdfeae81681909ca32486b940e15780a8f8a",
+        "img/story/l2a.png": "96de3c8f86639d07feb846c59d4f8155b415812075df2a1b243c528b79049c0f",
+        "img/story/l2b.png": "1184f8354744452ccf14561f364e1a83b05b74b7684bd1239e3e05da3dd4a05e",
+        "img/story/l3a.png": "b49da2b3fb2895e65aba4f985f5fe396c6c9c9f1d6506dbdb26fac4bb944d980",
+        "img/story/l3b.png": "4bd19115600848ce6795f506398faa229820843502b12fdd8d307f423a0b805d",
+        "img/story/l4a.png": "56dcc9ab41e1320aacc92075386dfb74292d58f9353dbf3204c959d2b3658e89",
+        "img/story/l4b.png": "91ab264d18e16fc9ed0b0880be09423cbbaa6a6b7e851a1cf0ca74746106ff87"
+      },
+      "canvas": true
+    },
+    "paper-storm": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "paper-storm",
+        "title": "PAPER STORM",
+        "tagline": "Fly a tax drone over London, file the schemes",
+        "by": [
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code",
+          "Nano Banana image model (Google), through Higgsfield, for the painted bosses, drone and schemes"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1,
+        "music": "Made with Suno, CC BY-NC 4.0.",
+        "files": {
+          "load": [
+            "banks/stage-1.js",
+            "banks/stage-2.js",
+            "banks/stage-3.js",
+            "banks/stage-4.js"
+          ],
+          "media": [
+            "audio/stage.mp3",
+            "audio/theme.mp3"
+          ]
+        }
+      },
+      "help": "Fly the drone with the D-pad and file the schemes in each wave. A is the gun; B, C and D are DISCLOSE, FREEZE and CHARGE. Every quarter ends in a boss.",
+      "files": {
+        "assets.js": "081b7c96599075b7285982893e550aa0a7dec01167e143bb49c138b707a46251",
+        "cart.json": "82914c085268c92c1fd42d6e90becdea966688e798515e7ee974be5e853b4ace",
+        "game.js": "28881e93106a725368a0c568eb9af42f3a2ecddae8961608179665669051dd60",
+        "tape.json": "db758f22ef8a0fb53556ade6fcac49ac41b13a3887c5c54a0fa4ff37e232f3e1",
+        "banks/stage-1.js": "d3031acec05142cb61c1857a4edc8b5835a9fe43ef4a6bca7589333072fea424",
+        "banks/stage-2.js": "aec2b1bc190a126139ffa24f95d712e54b6c93e2f7a4169f3dca23a4701adfee",
+        "banks/stage-3.js": "09877f215372ccfefd92af2ed44fd36d17638be4ebd9d8a2e4ecc7ab829a7186",
+        "banks/stage-4.js": "f4c02f9c09f2c7c3b50db6fe8481fd935daade4bbe09b0a6dd0ae2f17461255c",
+        "audio/stage.mp3": "7c761eddccb1afb622f66a780b6629d5c4991427ef42487bb95e7e1f7de4422f",
+        "audio/theme.mp3": "de5f81b153d44fa261b83c1f6b7821788f9974b46f269c38e262c0492c825bbb"
+      }
+    },
+    "mileage": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "mileage",
+        "title": "MILEAGE ALLOWANCE",
+        "tagline": "Top-down racing against the tax fleet",
+        "by": [
+          "komsky"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1
+      },
+      "help": "Steer with the D-pad. A drives, B brakes and C claims a pickup. Every lap banks business miles at the approved rate.",
+      "files": {
+        "assets.js": "3f38d118eaa10f8e200de66e5122f932f0873b931e370edd7e08544a1eed0760",
+        "cart.json": "07832aa52a385c3dff3651ff90aa30dd5686b3dc69d8fdbe793a252fd18ca44a",
+        "game.js": "940f5db5b58f5999e07545e0235e553fc7cade2ad698b4e9ed8b800af72741ae",
+        "tape.json": "9ac51e358b8dd79a3ac8256a8945e407e2a44afaf87d9bf0068fe1e8fc704081"
+      }
+    },
+    "tax-patrol": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "tax-patrol",
+        "title": "TAX PATROL",
+        "tagline": "Fly the lakes and collect the tax returns",
+        "by": [
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1,
+        "music": "Made with Suno, CC BY-NC 4.0.",
+        "files": {
+          "load": [
+            "banks/world.js",
+            "banks/city.js",
+            "banks/dorset.js"
+          ],
+          "media": [
+            "audio/day1.mp3"
+          ]
+        }
+      },
+      "help": "Fly with the D-pad. A is the afterburner, B sends a missile to fetch a return, C changes the view and D rolls. Collect every return before sunset; the jet cannot crash.",
+      "files": {
+        "assets.js": "be1923ac9e8102c41773dc86a83150b7bb117fb6c4a431e806e125e4efd84e0d",
+        "cart.json": "0e44270916bc5f1b56aaf2e2b470bee7f129bfd513d5d1df9dfca6654a213971",
+        "game.js": "983e1260fab86caaae8b8f062de7bfead7c3a1a555b52103b03fb11b05b37098",
+        "tape.json": "0fe49bee74de8e648e5286be9ae816a78d7ea7e808fbfa2fe06bca695de06c4a",
+        "banks/world.js": "8c5afbf054d961d33990e774eb62713898fa3fd35e8ae6b85d6dbf81b393242e",
+        "banks/city.js": "5c78ec82d72a651f63ba1437623a179142b2a578c598acb1f94a92553ac48996",
+        "banks/dorset.js": "0cff310dfc5c1208f10f06435bbf09240e42c6530d4a80dda74e390a8bf57275",
+        "audio/day1.mp3": "3dad3f9cdfe9f290e4aa4378484472f858c09da4726e25bb6b19c538cc3a324e"
+      }
+    },
+    "final-demand": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "final-demand",
+        "title": "FINAL DEMAND",
+        "tagline": "Fight HMRC's escalation letters, one by one",
+        "by": [
+          "komsky",
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code",
+          "Codex (OpenAI), including its image generation tool",
+          "Nano Banana Pro (Google), for some of the paintings"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1,
+        "music": "Original score synthesised offline by tools/compose-final-demand.py (numpy and ffmpeg, no samples), CC BY-NC 4.0.",
+        "files": {
+          "load": [
+            "banks/excel.js",
+            "banks/audit.js",
+            "banks/bailiff.js",
+            "banks/shell.js",
+            "banks/hodl.js",
+            "banks/nondom.js",
+            "banks/vat.js",
+            "banks/algorithm.js",
+            "banks/redacted.js",
+            "banks/stage-temple.js",
+            "banks/stage-vault.js",
+            "banks/stage-pit.js",
+            "banks/stage-abyss.js",
+            "banks/stage-wastes.js",
+            "banks/stage-castle.js",
+            "banks/stage-vat.js",
+            "banks/stage-core.js",
+            "banks/stage-archive.js",
+            "banks/scene-prologue-ledger.js",
+            "banks/scene-prologue-summons.js",
+            "banks/scene-ending-excel-0.js",
+            "banks/scene-ending-excel-1.js",
+            "banks/scene-ending-audit-0.js",
+            "banks/scene-ending-audit-1.js",
+            "banks/scene-ending-bailiff-0.js",
+            "banks/scene-ending-bailiff-1.js",
+            "banks/scene-ending-shell-0.js",
+            "banks/scene-ending-shell-1.js",
+            "banks/scene-ending-hodl-0.js",
+            "banks/scene-ending-hodl-1.js",
+            "banks/scene-ending-nondom-0.js",
+            "banks/scene-ending-nondom-1.js",
+            "banks/bonus.js"
+          ],
+          "media": [
+            "audio/abyss-final.mp3",
+            "audio/abyss.mp3",
+            "audio/appeal.mp3",
+            "audio/archive-final.mp3",
+            "audio/archive.mp3",
+            "audio/bonus.mp3",
+            "audio/castle-final.mp3",
+            "audio/castle.mp3",
+            "audio/core-final.mp3",
+            "audio/core.mp3",
+            "audio/ending.mp3",
+            "audio/pit-final.mp3",
+            "audio/pit.mp3",
+            "audio/select.mp3",
+            "audio/settlement.mp3",
+            "audio/temple-final.mp3",
+            "audio/temple.mp3",
+            "audio/title.mp3",
+            "audio/vat-final.mp3",
+            "audio/vat.mp3",
+            "audio/vault-final.mp3",
+            "audio/vault.mp3",
+            "audio/wastes-final.mp3",
+            "audio/wastes.mp3"
+          ]
+        }
+      },
+      "help": "Move and jump with the D-pad. A punches, B kicks, C blocks and D is power. Win two rounds to climb the ladder of HMRC's letters.",
+      "files": {
+        "assets.js": "05311b554caad2f750d88fdbb80b216c78471d21daaba3dfed8e193418563e5f",
+        "cart.json": "8eda520a325f13419adb9aad5330eaf40a60d4f9be4ff96a4db49da20009da5c",
+        "game.js": "8546b1714ced5be9d3ad55ef690f6b39916fb4cad0151eab880b9c74e885cd73",
+        "tape.json": "9bc8dcb4c6c3217c8bb129d2d7188a4eb7530cc53421c512aae596f7b9827150",
+        "banks/excel.js": "61224fb1e4b527a01fd1980fd4d9dcbe8a98019c143b96da55cbaa87eb7a4a59",
+        "banks/audit.js": "7d3a4af56d525300e06de136006209af6fb63a255c38337bf8094c325b0bf4f8",
+        "banks/bailiff.js": "c7a6829f8fabb5399fddc1a4d03ba2034546138a0744c5a3d3b8ea78014feae2",
+        "banks/shell.js": "db9ca9487c96f01246284542a83ef07dca3993280be9f985dbfaaa2a07ad0615",
+        "banks/hodl.js": "2a7e2bbd14eddcb57737762054feebb218041436dd46a2f6c48f4c872bd26708",
+        "banks/nondom.js": "17ccc83210d617a0f35d606afb356f0b31b18195f37310d0aba5daff2e020732",
+        "banks/vat.js": "ab8f1f2bf4209a127221a399441510197a85c9681d9f959d0203b0494c6e8cbc",
+        "banks/algorithm.js": "2853c159d770ccbb24c5af2d8b7d9aa0dd554490dcefe5498b82a7345c389139",
+        "banks/redacted.js": "4828cb3978807085d53954cd74f47cd89775d1c1e89f697faed3ca3f8dd68e76",
+        "banks/stage-temple.js": "3939f9ff73997bc4f00f59abe437d1b735bccf82bd02b312292fb1dcac0a0adb",
+        "banks/stage-vault.js": "e12141e22b886200c1cac1760bf4b4714e514c9257eab9e3beb961e5ed5acbf8",
+        "banks/stage-pit.js": "7ece3624c830ac73c6671b797159c9fae9e9f69a2a6584d9104f12dcbf6d1cb2",
+        "banks/stage-abyss.js": "77295152b69d72b656c6975e38c0e8ef757af0dc9ee2f3beb53c23fa5bb8a7f2",
+        "banks/stage-wastes.js": "0e2dab4566e272e17cd36ebf6e9b39f59b0678749b0d366d145b925d3bc6960c",
+        "banks/stage-castle.js": "78aba9b710354a8564f746fbcc887c75881d002abc740389f42908b8866cc4a2",
+        "banks/stage-vat.js": "5bcf27b3f73f86f2b931395a13260810675a488b5686a8720a529fd4c3dd3f3a",
+        "banks/stage-core.js": "1a015c6f25be5379ff42d67bcefda1ee35417d4dcbcd65cc3c389fffae5f3488",
+        "banks/stage-archive.js": "6f35a1a5e9131d0a4126906b41fe29955dd94c75121da3cc50d3cda3749a3bf0",
+        "banks/scene-prologue-ledger.js": "7d153756dc7feabd3920dc60a4de8d71d140f0019c28938a126b60edf08efaa8",
+        "banks/scene-prologue-summons.js": "c9f857097d839f572825b690aac5c9a32ba764e89e1fd12715a480d02b0d504e",
+        "banks/scene-ending-excel-0.js": "0d4a0c6557d356cfd5ed639389c48d24794d6d89dca9f3eb24519a41a2fdbfa7",
+        "banks/scene-ending-excel-1.js": "5c0d568df0148585219d23f676d6556d999e99c10dc504e76f6ac0f1167bb392",
+        "banks/scene-ending-audit-0.js": "29441ec26bdb2bff93d489d5f5949f1a0cfafc9ac68664cc0b148f0d98f63b72",
+        "banks/scene-ending-audit-1.js": "00f3fecb3f664e6d3bdfd81131a54942ea24ac58c25d03989c3cc00e713c6586",
+        "banks/scene-ending-bailiff-0.js": "a7d872debb3391637b5d9d495a1c688a75cb5ae9a5b35b99cff446a3cb848b93",
+        "banks/scene-ending-bailiff-1.js": "074d26da9a9f353c91182053391e3104d53eb21445a678506ba9e60d358c186e",
+        "banks/scene-ending-shell-0.js": "329cff3739969c01af38173a5ee163d6b4a17b8a306c468bc014b08adce4f5b1",
+        "banks/scene-ending-shell-1.js": "e208eb87c1b4ff224aa287bce2b978c97ace2e7407bf83ce26cca1265e7f30a6",
+        "banks/scene-ending-hodl-0.js": "3fe82904ea6a7265ee8adef62d75a99b74a0110f3f8ceea6c61a25804ec7d2b8",
+        "banks/scene-ending-hodl-1.js": "67125f9cbee0443c496335d0f690c17b5ce1faf630a703501403d361eab33bc3",
+        "banks/scene-ending-nondom-0.js": "fa5d5bbfa4a08994abc734b1749ed090b59bfc534a58c892687c0ceed3413969",
+        "banks/scene-ending-nondom-1.js": "ad20799dbe0a6a61f7ed40de5fd8b146ae57482508517295a7fef72df10b177a",
+        "banks/bonus.js": "0498c4b8b5bd75861435c0a4001c81603961652666d32be3c1e9e25d24bc483b",
+        "audio/abyss-final.mp3": "55bf2c8e3427ceb6552392a5e1c1827db0fa080060caf358db44d59f006702be",
+        "audio/abyss.mp3": "41a02b0b7e7c7e1d1ae3929ee96521481bec196aabc19367da33d1cd23ed4dca",
+        "audio/appeal.mp3": "c3cb330e498be82aa7f30684ed1699b50493518a94c09dd03129b1f361a38db7",
+        "audio/archive-final.mp3": "48e5b24bbe723918160305532e97df113b293d7c1f718be11a6320d0e1959968",
+        "audio/archive.mp3": "6cc30eed8ecdafbb3c7036629dc9d505eea8acc6688acc8cda702a70cf6afeb9",
+        "audio/bonus.mp3": "278b31547579b6d4555c3f23115c728618a666bce60fff55c8f4ab541e932224",
+        "audio/castle-final.mp3": "850f7b04c651521a524f41b8d869c11db015fb4123cffc71334966b2068c0659",
+        "audio/castle.mp3": "87f7ba2d94a493be0cd5959f21c90ba3846034c6482e9d9e997dd53266fcf87e",
+        "audio/core-final.mp3": "c49cda2d935ebad9d9dc66eb9199866422e1e1e58d5fe97388645ae7ed92a3a5",
+        "audio/core.mp3": "1d9d2f00deb0e7a84e523777014d23d992b8ddea2582d8a447a912bf557a2115",
+        "audio/ending.mp3": "8cc42167cbe5eac2f28ee401d37c100f9aa7c95a6e04b59f45dd3cbb2be46740",
+        "audio/pit-final.mp3": "385ee1da47dbdf211286e94241d89506603fb36c671790da9ea800ba4eac746d",
+        "audio/pit.mp3": "e1cbe8694eecfc794af2503c3293fa53ad0e88e04778415e3050773a61d096e6",
+        "audio/select.mp3": "db139bd0dccdcb9a4940e637bfe35c732f8e47a0888497df1a014a2c09381d44",
+        "audio/settlement.mp3": "47fcda397a45ca0d78ddc44ee015ad440423735edd9e01021a097e58daf0a026",
+        "audio/temple-final.mp3": "0592269cc86863cbeccd2c088b327cb9fe0140b19dbdfa340571a7193514f440",
+        "audio/temple.mp3": "a342e1737b9ac5029c1be024d98f0aa87ae23a861cbe068a500543b6e46a2c4e",
+        "audio/title.mp3": "6f6d210f9320837b79045dc0fbbb781974acb3c1871fdc39a872fc0359fdc9bd",
+        "audio/vat-final.mp3": "1307c32c5d9136c0569bb8682a5704031668514174f273928cfcd4619cb073a0",
+        "audio/vat.mp3": "2a578c1022f986073d5b93a6e81ed3d756d337dd3ee37abc60c5396dd79bc535",
+        "audio/vault-final.mp3": "4c9f166c97432701e5b0cee26c4b0f59d48e2ab5acec062bc29263154f37f9eb",
+        "audio/vault.mp3": "b11dbc3d564f7f5fcfbf6a77a541e86e283bf40f8b378af6d08a13ad15541efd",
+        "audio/wastes-final.mp3": "79315d9a831757a2e2336680e4ce3f536534048a9568e6f3943931f545b9ef4d",
+        "audio/wastes.mp3": "94ee5c5686b239c2919bd4994f4c4bffa495299c30c30bdea6a11f50f96e3dc9"
+      }
+    },
+    "shoebox": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "shoebox",
+        "title": "SHOEBOX",
+        "tagline": "Self Assessment, one receipt at a time",
+        "by": [
+          "socreative",
+          "komsky"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1,
+        "music": "Made with Suno, CC BY-NC 4.0.",
+        "files": {
+          "media": [
+            "audio/theme.mp3"
+          ]
+        }
+      },
+      "help": "Steer through the office with the D-pad and collect every receipt. A deduction certificate lets you chase the four inspectors for a few seconds.",
+      "files": {
+        "cart.json": "aaf2e0d3832092ca196166537558c3824dc65e7b6af09667eca3391cfde3fe70",
+        "game.js": "51a27c0ea10f5549176e5d495a70c36a17d60349d69918de2b67b9be8a38f21d",
+        "tape.json": "b36e7815997e0f9d0e08197e0645de5713d4695aa14af86813316cb0531fe2b9",
+        "audio/theme.mp3": "5f5097fa62fd052cae82abca081faf4a70f498548c90050c574d55c8e7590eb1"
+      },
+      "canvas": true
+    },
+    "ledger-on-sea": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "ledger-on-sea",
+        "title": "LEDGER-ON-SEA",
+        "tagline": "Nothing to declare",
+        "by": [
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1
+      },
+      "help": "Drive with the D-pad. A is the accelerator, B the brake and C the handbrake. D gets in or out, and any car in town can be borrowed.",
+      "files": {
+        "assets.js": "a885d5b2a2fbba8c784ebbdc804df47251f4026bc2eb8c2ed66013f61cce398d",
+        "cart.json": "9a56ceb2686c8fdf84c42bc632ada062a9ccf09ce9ff596b57cee34a25bd4134",
+        "game.js": "7e54e964f66ea712569ff733b5ab04de3988f1e007467e46905217e8c0c80c1c",
+        "tape.json": "2a1d54d9f33e2d7159fa307f7b4b0c6224df2efdfa877905b8520e5289aeb9e9"
+      }
+    },
+    "goal-seek": {
+      "repository": "hocuspocket/arcade",
+      "commit": "fe46d33bd3fde43b4fd4abf0709842868dd923ea",
+      "cart": {
+        "id": "goal-seek",
+        "title": "GOAL SEEK",
+        "tagline": "Six-a-side football against the schemes",
+        "by": [
+          "socreative"
+        ],
+        "made_with": [
+          "Claude (Anthropic), in Claude Code"
+        ],
+        "license": "CC-BY-NC-4.0",
+        "console_spec": 1
+      },
+      "help": "Run with the D-pad. A shoots, B passes and C jumps. Your captain leads five team-mates through a season of matches in all weathers.",
+      "files": {
+        "assets.js": "522347f6c9e0c4e11311e1da3d35621b81a67ce242bf536a346928902dcd0d07",
+        "cart.json": "db6ead92c46effbf5a65287d2c0ee727008e3e093e38e593ad4bd09fae8cbc22",
+        "game.js": "5014acc62724f59ef0ff82ff21791545f6ce1e1083ac364572ee43d12f21e5d1",
+        "tape.json": "2ba8c0685c5b1f079cc820f67dda7e0ee5cce81f31d1d608270b3fd738f0844d"
+      }
     }
   }
 }
