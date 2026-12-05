@@ -1,5 +1,18 @@
 [
   {
+    "id": "the-hmrc-roof-and-a-steadier-red-tape",
+    "date": "2026-12-05",
+    "title": "The HMRC roof, and a steadier Red Tape",
+    "text": [
+      "Paper Storm's last quarter ends over the HMRC building, and its roof was meant to carry the building's sign, vents, a mast and its edges. A misplaced bracket meant none of it ever drew: the roof was a plain grey slab in the browser and on the console. It is fixed on both.",
+      "Red Tape's screen shake took its wobble from the game's random numbers, once for every frame drawn. A screen that drew more or fewer frames, such as a fast monitor or the console in a busy scene, therefore got different agents and different drops. The shake now has numbers of its own, and the game plays the same at any frame rate."
+    ],
+    "links": [
+      { "href": "/games/paper-storm/", "text": "Play Paper Storm" },
+      { "href": "/games/red-tape/", "text": "Play Red Tape" }
+    ]
+  },
+  {
     "id": "the-console-draws-while-it-pushes",
     "date": "2026-12-05",
     "title": "The console draws while it pushes",

@@ -74,7 +74,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -145,7 +145,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -182,14 +182,14 @@
         "banks/stage-1.js": "d3031acec05142cb61c1857a4edc8b5835a9fe43ef4a6bca7589333072fea424",
         "banks/stage-2.js": "aec2b1bc190a126139ffa24f95d712e54b6c93e2f7a4169f3dca23a4701adfee",
         "banks/stage-3.js": "09877f215372ccfefd92af2ed44fd36d17638be4ebd9d8a2e4ecc7ab829a7186",
-        "banks/stage-4.js": "f4c02f9c09f2c7c3b50db6fe8481fd935daade4bbe09b0a6dd0ae2f17461255c",
+        "banks/stage-4.js": "9d98c35ce6a02e2f1b7ddaf38b79f4460b21b47898ef09500393c46d3a80e97f",
         "audio/stage.mp3": "7c761eddccb1afb622f66a780b6629d5c4991427ef42487bb95e7e1f7de4422f",
         "audio/theme.mp3": "de5f81b153d44fa261b83c1f6b7821788f9974b46f269c38e262c0492c825bbb"
       }
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -214,7 +214,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -253,7 +253,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -401,7 +401,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -433,7 +433,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -457,7 +457,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
+      "commit": "da693d8786983f5fb77f2666d1be4adc13d7604a",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",
