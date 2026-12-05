@@ -48,6 +48,7 @@ function head(site, title, description, at, data, card, connect, styles) {
   <meta property="og:image:alt" content="${esc(shown.title + ' playing on the Hocus Pocket console')}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${ld(Object.assign({ url, description }, data))}</script>
+  <link rel="alternate" type="application/atom+xml" title="Hocus Pocket news" href="/news/feed.xml">
   <link rel="icon" href="/favicon.svg">
   <link rel="preload" href="/fonts/Commissioner-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
@@ -75,7 +76,7 @@ function tail(site, ids) {
   }
   const data = { play: site.play, raw: 'https://raw.githubusercontent.com/' + site.pin.repository + '/' + site.pin.commit + '/', games };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return `  <footer><a class="wordmark" href="/">Hocus Pocket</a><p>An open pocket console.</p><a href="${PORTAL}">This site's source (AGPL-3.0)</a><a href="${STARTER}">The starter on GitHub</a></footer>
+  return `  <footer><a class="wordmark" href="/">Hocus Pocket</a><p>An open pocket console.</p><a href="/news/">News</a><a href="${PORTAL}">This site's source (AGPL-3.0)</a><a href="${STARTER}">The starter on GitHub</a></footer>
   <noscript><p class="noscript">The games need JavaScript. You can still read the page and open the starter on GitHub.</p></noscript>
 ${ids.length ? `  <script type="application/json" id="hocus-data">${json}</script>\n  <script src="/host.js"></script>\n` : ''}</body>
 </html>
@@ -304,8 +305,58 @@ function install(site) {
 ` + tail(site, []);
 }
 
+// News: dated entries from site/news.json, newest first, as a page and as an Atom feed.
+const DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+function newsEntries(site) {
+  const entries = site.news.slice().sort((a, b) => b.date.localeCompare(a.date));
+  for (const e of entries) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(e.id) || !DAY.test(e.date) || !e.title || !e.text.length) throw new Error('news.json: bad entry ' + e.id);
+    for (const l of e.links) if (!/^(\/|https:\/\/)/.test(l.href)) throw new Error('news.json: ' + e.id + ' links to ' + l.href);
+  }
+  return entries;
+}
+const longDate = day => new Date(day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function news(site) {
+  const entries = newsEntries(site);
+  const body = entries.map(e => `<article class="note-section news-entry" id="${esc(e.id)}" aria-labelledby="${esc(e.id)}-title"><h2 id="${esc(e.id)}-title"><time datetime="${esc(e.date)}">${esc(longDate(e.date))}</time>${esc(e.title)}</h2><div>
+      ${e.text.map(t => `<p>${esc(t)}</p>`).join('\n      ')}
+      ${e.links.map(l => `<a href="${esc(l.href)}">${esc(l.text)}</a>`).join(' ')}
+    </div></article>`).join('\n    ');
+  return head(site, 'News | Hocus Pocket', 'What changed on Hocus Pocket, newest first.', '/news/',
+    { '@type': 'Blog', name: 'Hocus Pocket news', blogPost: entries.map(e => ({ '@type': 'BlogPosting', headline: e.title, datePublished: e.date, url: ORIGIN + '/news/#' + e.id })) }) +
+    masthead('news') + `  <main id="main">
+    <section class="page-head"><h1>News</h1><p>What changed, newest first.<br>Also as <a href="/news/feed.xml">an Atom feed</a>.</p></section>
+    ${body}
+  </main>
+` + tail(site, []);
+}
+
+// Atom (RFC 4287). Entry ids are tag: URIs, so they stay the same if the page moves.
+function feed(site) {
+  const entries = newsEntries(site), x = s => esc(s);
+  const abs = href => href.startsWith('/') ? ORIGIN + href : href;
+  return `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Hocus Pocket news</title>
+  <id>${ORIGIN}/news/</id>
+  <link rel="self" href="${ORIGIN}/news/feed.xml"/>
+  <link rel="alternate" type="text/html" href="${ORIGIN}/news/"/>
+  <updated>${entries[0].date}T00:00:00Z</updated>
+  <author><name>Hocus Pocket</name></author>
+${entries.map(e => `  <entry>
+    <title>${x(e.title)}</title>
+    <id>tag:hocuspocket.com,${e.date}:${e.id}</id>
+    <link rel="alternate" type="text/html" href="${ORIGIN}/news/#${e.id}"/>
+    <updated>${e.date}T00:00:00Z</updated>
+    <content type="html">${x(e.text.map(t => '<p>' + esc(t) + '</p>').join('') + '<p>' + e.links.map(l => '<a href="' + esc(abs(l.href)) + '">' + esc(l.text) + '</a>').join(' ') + '</p>')}</content>
+  </entry>
+`).join('')}</feed>
+`;
+}
+
 // Every page, by path. The sitemap lists these and the browser checks visit them.
-const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/install/', '/made-with-ai/'];
+const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/install/', '/news/', '/made-with-ai/'];
 
 // The files for crawlers and agents. Plain ASCII: the web server names no character set for them.
 function robots() {
@@ -341,10 +392,11 @@ ${games}
 ## About this site
 
 - [Install the console](${ORIGIN}/install/): the starter's firmware release, written to an ESP32-S3 board over Web Serial after a SHA-256 check in the browser
+- [News](${ORIGIN}/news/): what changed, newest first; also [as Atom](${ORIGIN}/news/feed.xml)
 - [Made with AI](${ORIGIN}/made-with-ai/): which model made which part, and who directed it
 - [The pin](${ORIGIN}/games.json): the starter commit and the file hashes this site was built from
 - [This site's source](${PORTAL}): AGPL-3.0
 `;
 }
 
-module.exports = { home, gallery, game, install, BOARDS, madeWithAi, policy, paths, robots, sitemap, llms };
+module.exports = { home, gallery, game, install, BOARDS, news, feed, madeWithAi, policy, paths, robots, sitemap, llms };

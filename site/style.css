@@ -81,3 +81,5 @@ footer{flex-wrap:wrap}footer>a{display:flex;align-items:center;min-height:44px}f
 @media(max-width:1100px){.card,.note-section{gap:40px}.object-layout.two{grid-template-columns:368px minmax(240px,1fr)}}
 @media(max-width:740px){.page-head{display:block;padding:28px 24px}.page-head h1{font-size:39px}.page-head p{text-align:left;margin-top:10px}.cards{padding:0 0 8px}.card{display:block;max-width:440px;padding:28px 0}.card-screen{width:342px;padding:10px;margin-inline:auto}.card-info{padding:20px 24px 0}.card-info h2{font-size:32px}.note-section{display:block;padding:32px 24px}.note-section h2{font-size:28px;margin-bottom:16px}.game-page{padding-top:8px}.crumb{padding-inline:24px}.game-page .featured-info{padding-top:28px}footer>a:nth-last-child(2){margin-left:0}.made-table{font-size:14px}}
 @media(max-width:520px){.masthead{height:auto;flex-wrap:wrap;padding-block:10px 4px}nav{width:100%;gap:22px}}
+.news-entry h2 time{display:block;text-transform:uppercase;letter-spacing:.12em;font-size:12px;font-weight:600;line-height:1.5;color:var(--muted);margin-bottom:8px}
+.news-entry div a{margin-right:20px}

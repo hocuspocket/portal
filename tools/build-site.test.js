@@ -91,3 +91,19 @@ test('a game page says what its cart says', () => {
     assert.equal(data.license, 'https://spdx.org/licenses/' + cart.license + '.html');
   }
 });
+
+test('the news feed is Atom, newest first, with an entry for every item and links that resolve', () => {
+  const xml = read('news/feed.xml');
+  const news = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'site/news.json'), 'utf8'));
+  assert.match(xml, /^<\?xml version="1.0" encoding="utf-8"\?>\n<feed xmlns="http:\/\/www.w3.org\/2005\/Atom">/);
+  const ids = [...xml.matchAll(/<id>tag:hocuspocket\.com,([0-9-]{10}):([a-z0-9-]+)<\/id>/g)].map(m => m[1] + ':' + m[2]);
+  assert.deepEqual(ids, news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(e => e.date + ':' + e.id));
+  assert.equal(new Set(ids.map(i => i.split(':')[1])).size, ids.length, 'entry ids are unique');
+  assert.match(xml, new RegExp('<updated>' + ids[0].split(':')[0] + 'T00:00:00Z</updated>\\n  <author>'), 'the feed is as new as its newest entry');
+  for (const [, href] of xml.matchAll(/href=&quot;(https:\/\/hocuspocket\.com\/[^&]*)&quot;/g)) {
+    let name = href.slice(PORTAL.length + 1).split('#')[0];
+    if (!name || name.endsWith('/')) name += 'index.html';
+    assert(fs.existsSync(path.join(dir, name)), 'a feed link to a missing page: ' + href);
+  }
+  for (const at of pages) assert.match(read(at.slice(1) + "index.html"), /<link rel="alternate" type="application\/atom\+xml" title="Hocus Pocket news" href="\/news\/feed.xml">/, at + ' names the feed');
+});

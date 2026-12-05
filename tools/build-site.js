@@ -43,7 +43,8 @@ function build(target, play, pin, firmware) {
   const ewtStyles = [...new Set(fs.readdirSync(path.join(root, 'vendor/esp-web-tools/web')).sort().flatMap(name =>
     [...fs.readFileSync(path.join(root, 'vendor/esp-web-tools/web', name), 'utf8').matchAll(/style="([^"]*)"/g)].map(m => m[1])))]
     .map(css => require('node:crypto').createHash('sha256').update(css).digest('base64')).sort();
-  const site = { play, pin, firmware, ewt, ewtStyles }, made = [];
+  const news = JSON.parse(fs.readFileSync(path.join(root, 'site/news.json'), 'utf8'));
+  const site = { play, pin, firmware, ewt, ewtStyles, news }, made = [];
   const write = (name, text) => {
     const file = path.join(target, name);
     // Set the modes outright: the archive records them, and a umask must not change its bytes.
@@ -61,6 +62,8 @@ function build(target, play, pin, firmware) {
   for (const id of Object.keys(pin.games)) write('games/' + id + '/index.html', pages.game(site, id));
   write('made-with-ai/index.html', pages.madeWithAi(site));
   write('install/index.html', pages.install(site));
+  write('news/index.html', pages.news(site));
+  write('news/feed.xml', pages.feed(site));
   copy('site/install.js', 'install/install.js');
   // The firmware, checked again in the browser against vendor/firmware/firmware.json; refuse a copy that already differs.
   for (const [id, board] of Object.entries(firmware.boards)) {

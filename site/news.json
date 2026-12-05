@@ -1,0 +1,39 @@
+[
+  {
+    "id": "install-from-the-browser",
+    "date": "2026-12-05",
+    "title": "Install the console from your browser",
+    "text": [
+      "The install page puts the starter's firmware on an LCDWIKI ES3N28P or an ESP32-S3 DevKitC, from Chrome or Edge, over a USB cable. Your browser checks each file's SHA-256 before the installer gets it, and refuses a file that has changed.",
+      "Nobody has installed it from the page on a real board yet. If you try it, an issue in the starter tells us how it went."
+    ],
+    "links": [
+      { "href": "/install/", "text": "Install the console" },
+      { "href": "https://github.com/hocuspocket/starter-esp32-s3/issues", "text": "The starter's issues" }
+    ]
+  },
+  {
+    "id": "starter-v0-1-1",
+    "date": "2026-12-04",
+    "title": "The starter's first release, v0.1.1",
+    "text": [
+      "The starter now cuts its own releases. v0.1.1 carries firmware for both boards, built on GitHub's own machines and signed there, with an attestation that names the commit it came from.",
+      "A fork publishes its playable page and firmware with the starter's workflow at v0, which now follows each 0.x release."
+    ],
+    "links": [
+      { "href": "https://github.com/hocuspocket/starter-esp32-s3/releases/tag/v0.1.1", "text": "Release v0.1.1" }
+    ]
+  },
+  {
+    "id": "the-portal-opens",
+    "date": "2026-12-02",
+    "title": "hocuspocket.com opens",
+    "text": [
+      "The portal plays Scarf Trick and Curtain Call in the browser, straight from the starter on GitHub at a pinned commit. It keeps no copy of either game.",
+      "Before a game runs, your browser checks every file against its SHA-256, then hands it to a sealed player that has no network."
+    ],
+    "links": [
+      { "href": "/games/", "text": "The games" }
+    ]
+  }
+]
