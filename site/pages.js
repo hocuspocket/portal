@@ -231,7 +231,9 @@ function game(site, id) {
   const from = source(site, id), repo = 'https://github.com/' + from.repository;
   const folder = repo + '/tree/' + from.commit + '/games/' + id;
   const inStarter = from.repository === site.pin.repository;
-  const others = Object.values(site.pin.games).filter(g => g.cart.id !== id).map(g => `<a href="/games/${esc(g.cart.id)}/">${esc(g.cart.title)}</a>`).join(' ');
+  // The other games, each as its share picture over its name. The name is the link's text, so the picture says nothing.
+  const others = Object.values(site.pin.games).filter(g => g.cart.id !== id).map(g =>
+    `<a class="more-card" href="/games/${esc(g.cart.id)}/"><img src="/cards/${esc(g.cart.id)}.png" width="1200" height="630" loading="lazy" alt=""><span>${esc(g.cart.title)}</span></a>`).join('');
   return head(site, cart.title + ' | Hocus Pocket', cart.title + ': ' + cart.tagline + '. Play it in your browser on Hocus Pocket.',
     '/games/' + id + '/', Object.assign(videoGame(cart), { image: ORIGIN + '/cards/' + id + '.png' }), id) +
     masthead('games') + `  <main id="main">
@@ -258,7 +260,7 @@ function game(site, id) {
       <a href="${STARTER}/fork">Fork the starter and change it</a>` : `<p>The game's own repository builds it into a console firmware of its own, with the rest of its collection.</p>
       <a href="${repo}">Open the repository</a>`}
     </div></section>
-    ${others ? `<section class="note-section" aria-labelledby="more-heading"><h2 id="more-heading">More games</h2><div class="more-games">${others}</div></section>` : ''}
+    ${others ? `<section class="note-section" aria-labelledby="more-heading"><h2 id="more-heading">More games</h2><div class="more-cards">${others}</div></section>` : ''}
   </main>
 ` + tail(site, [id]);
 }
