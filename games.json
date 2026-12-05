@@ -49,7 +49,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -119,7 +119,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -163,7 +163,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -187,7 +187,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -226,7 +226,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -374,7 +374,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -406,7 +406,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -430,7 +430,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "a74a32e2bf462ccf4c67de065ffde7ddab7e467e",
+      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",

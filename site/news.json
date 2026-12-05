@@ -1,5 +1,18 @@
 [
   {
+    "id": "red-tape-and-shoebox-replays",
+    "date": "2026-12-05",
+    "title": "Red Tape and Shoebox play the same run every time",
+    "text": [
+      "These two games draw to the screen themselves and take their chances from the browser's random numbers, which were different on every visit, so a tape could go wrong: Shoebox's player stood still until it was caught.",
+      "The player now gives each game the console's random numbers, from a seed its tape names. The tape you see is the run the game's own tools play, and Shoebox's clears its first floor. Their link pictures now show the game too."
+    ],
+    "links": [
+      { "href": "/games/shoebox/", "text": "Play Shoebox" },
+      { "href": "/games/red-tape/", "text": "Play Red Tape" }
+    ]
+  },
+  {
     "id": "starter-v0-2-0",
     "date": "2026-12-05",
     "title": "The starter's v0.2.0",

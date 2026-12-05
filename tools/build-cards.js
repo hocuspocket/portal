@@ -3,8 +3,8 @@
 /* The share pictures: one 1200 by 630 card per game, for link previews, made by
  * clip tool of the repository the game comes from (vendor/starter/tools/clip.js,
  * or tools/clip.js in its checkout under sources/) from each game's tape at the
- * pinned commit. A game that draws straight to the browser's canvas cannot be
- * played here, so its card is the clip tool's title card: name, makers, site.
+ * pinned commit. A game that draws straight to the browser's canvas is played
+ * in its own sim by its repository's clip tool, seeded as its tape says.
  *
  *   node tools/build-cards.js           write site/cards/<id>.png
  *   node tools/build-cards.js --check   make them again and refuse any card that differs
@@ -59,12 +59,6 @@ function tickOf(id) {
 
 function make(id, file) {
   const clip = clipOf(id);
-  if (sources.isCanvas(pin, id)) {
-    const SG = require(path.join(sources.dirOf(pin, id), 'tools/sim-common.js'));
-    const pal = clip.palette(), c = clip.titleCard(clip.LAYOUTS.card, pin.games[id].cart);
-    SG.writePNG(file, c.w, c.h, clip.toRGB(c, pal.list));
-    return;
-  }
   const at = tickOf(id);
   const run = clip.play(id, at, 1);
   clip.poster(clip.LAYOUTS.card, run, at, file);
@@ -79,7 +73,7 @@ try {
   for (const id of Object.keys(pin.games)) {
     const target = path.join(check ? scratch : dir, id + '.png');
     make(id, target);
-    if (!check) { console.log('wrote site/cards/' + id + '.png' + (sources.isCanvas(pin, id) ? ', the title card' : ', tick ' + tickOf(id))); continue; }
+    if (!check) { console.log('wrote site/cards/' + id + '.png, tick ' + tickOf(id)); continue; }
     const committed = path.join(dir, id + '.png');
     if (!fs.existsSync(committed) || !fs.readFileSync(committed).equals(fs.readFileSync(target))) {
       console.error('site/cards/' + id + '.png is not what the clip tool makes from the pinned game. Run node tools/build-cards.js');
