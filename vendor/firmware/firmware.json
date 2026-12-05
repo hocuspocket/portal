@@ -1,0 +1,53 @@
+{
+  "repository": "hocuspocket/starter-esp32-s3",
+  "release": "v0.1.1",
+  "commit": "80d109fcb0cb0d9fd99652e2d3e0b4d34ff28520e19e6e67e8376c3d9d54d3ae",
+  "boards": {
+    "es3n28p": {
+      "name": "Hocus Pocket es3n28p",
+      "parts": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "sha256": "6bfec0f42569c4aada34c73f3b648eb58507518b9e037a2d527c203d74b11d1c",
+          "bytes": 21040
+        },
+        {
+          "file": "partition-table.bin",
+          "offset": 32768,
+          "sha256": "d55f770ce72c56f7766b761b56fd8783349e9620de179646fc9d1cdf8f5e7280",
+          "bytes": 3072
+        },
+        {
+          "file": "hocuspocket.bin",
+          "offset": 65536,
+          "sha256": "049a97c9df24e5873d584b63bd14deec54f1db724c6fdb2f9d2e31ecd894ca7d",
+          "bytes": 782848
+        }
+      ]
+    },
+    "devkitc": {
+      "name": "Hocus Pocket devkitc",
+      "parts": [
+        {
+          "file": "bootloader.bin",
+          "offset": 0,
+          "sha256": "6bfec0f42569c4aada34c73f3b648eb58507518b9e037a2d527c203d74b11d1c",
+          "bytes": 21040
+        },
+        {
+          "file": "partition-table.bin",
+          "offset": 32768,
+          "sha256": "d55f770ce72c56f7766b761b56fd8783349e9620de179646fc9d1cdf8f5e7280",
+          "bytes": 3072
+        },
+        {
+          "file": "hocuspocket.bin",
+          "offset": 65536,
+          "sha256": "60b123f4037e8d37245cf375004c83d60b7fdc93cf13f5092bc9949781a4848f",
+          "bytes": 609408
+        }
+      ]
+    }
+  }
+}

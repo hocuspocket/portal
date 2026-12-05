@@ -10,9 +10,12 @@ const PORTAL = 'https://github.com/hocuspocket/portal';
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const list = value => esc(Array.isArray(value) ? value.join('; ') : (value || 'Not recorded'));
 
-function policy(site) {
-  return "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
-    'connect-src https://raw.githubusercontent.com; frame-src ' + site.play + "; base-uri 'none'; form-action 'none'";
+// `connect` replaces where a page may fetch from: the install page reads the firmware from this site.
+// `styles` are hashes of style attributes a page may apply: the installer's dialogs set two.
+function policy(site, connect, styles) {
+  const style = styles && styles.length ? "'self' 'unsafe-hashes' " + styles.map(h => "'sha256-" + h + "'").join(' ') : "'self'";
+  return "default-src 'none'; script-src 'self'; style-src " + style + "; img-src 'self'; font-src 'self'; " +
+    'connect-src ' + (connect || 'https://raw.githubusercontent.com') + '; frame-src ' + site.play + "; base-uri 'none'; form-action 'none'";
 }
 
 // Structured data for search engines, as a data block: the page policy does not run it.
@@ -20,14 +23,14 @@ const ld = data => JSON.stringify(Object.assign({ '@context': 'https://schema.or
 
 // `at` is the page's path; links to the page elsewhere name the production address, whatever the build.
 // `card` is the game whose share picture link previews show; the featured game's unless a page names its own.
-function head(site, title, description, at, data, card) {
+function head(site, title, description, at, data, card, connect, styles) {
   const url = ORIGIN + at, shown = site.pin.games[card || site.pin.featured].cart;
   const image = ORIGIN + '/cards/' + shown.id + '.png';
   return `<!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="${esc(policy(site))}">
+  <meta http-equiv="Content-Security-Policy" content="${esc(policy(site, connect, styles))}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8f5">
   <meta name="description" content="${esc(description)}">
@@ -58,7 +61,7 @@ function masthead(current) {
   return `  <a class="skip" href="#main">Skip to the page</a>
   <header class="masthead">
     <a class="wordmark" href="/" aria-label="Hocus Pocket home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i></span>Hocus Pocket</a>
-    <nav aria-label="Main">${link('/games/', 'The games', 'games')}${link('/#make', 'Make one', 'make')}${link('/made-with-ai/', 'Made with AI', 'ai')}</nav>
+    <nav aria-label="Main">${link('/games/', 'The games', 'games')}${link('/install/', 'Install', 'install')}${link('/#make', 'Make one', 'make')}${link('/made-with-ai/', 'Made with AI', 'ai')}</nav>
   </header>
 `;
 }
@@ -138,7 +141,7 @@ function home(site) {
           <div class="actions"><button class="play" id="featured-play" aria-label="Play ${esc(cart.title)}">Play</button><button class="pause" id="featured-pause">Pause</button></div>
           <p class="help" id="featured-help">Touch the screen or a button to take over.<br>${KEYS_HELP}</p>
           <a class="fork" href="/games/${esc(id)}/">About this game</a>
-          <p class="unavailable">Install is not available yet.<br>No firmware release exists.</p>
+          <a class="fork" href="/install/">Put it on a console</a>
           ${credits(cart)}
         </div>
       </div>
@@ -219,7 +222,7 @@ function game(site, id) {
     <section class="note-section" aria-labelledby="from-heading"><h2 id="from-heading">Where it comes from</h2><div>
       <p>This page fetched the game from <a href="${folder}">its folder on GitHub</a>, at commit <code>${esc(site.pin.commit.slice(0, 12))}</code> of the starter. Your browser checked each file against the hash recorded when this page was built, then handed the game to a sealed player that has no network.</p>
       <p>The portal keeps no copy of the game.</p>
-      <p class="unavailable">Install is not available yet. No firmware release exists.</p>
+      <p>The console's firmware carries every game in the starter, this one included. <a href="/install/">Install it from this site</a>.</p>
       <a href="${STARTER}/fork">Fork the starter and change it</a>
     </div></section>
     ${others ? `<section class="note-section" aria-labelledby="more-heading"><h2 id="more-heading">More games</h2><div class="more-games">${others}</div></section>` : ''}
@@ -259,8 +262,50 @@ function madeWithAi(site) {
 ` + tail(site, []);
 }
 
+// The boards the starter builds for, as a visitor would recognise them.
+const BOARDS = {
+  es3n28p: { title: 'LCDWIKI ES3N28P', about: 'A 2.8 inch screen, a speaker and a microSD slot on one ESP32-S3 board. Play with a Bluetooth keyboard, or wire a button pad to its I2C port.' },
+  devkitc: { title: 'ESP32-S3 DevKitC', about: 'Espressif\'s development board with a GMT020-02 panel and nine buttons, wired as the starter\'s firmware/README.md shows.' },
+};
+
+// The install page. The firmware is the starter's release, copied into vendor/firmware/ by
+// tools/sync-firmware.sh; site/install.js checks every file against these hashes before
+// ESP Web Tools may write it to a board.
+function install(site) {
+  const fw = site.firmware, release = STARTER + '/releases/tag/' + fw.release;
+  const size = bytes => (bytes / 1024 / 1024 >= 0.1 ? (bytes / 1024 / 1024).toFixed(2) + ' MB' : Math.ceil(bytes / 1024) + ' KB');
+  const boards = Object.entries(fw.boards).map(([id, board]) => `<section class="note-section board" aria-labelledby="board-${esc(id)}"><h2 id="board-${esc(id)}">${esc(BOARDS[id].title)}</h2><div>
+      <p>${esc(BOARDS[id].about)}</p>
+      <ul class="files">
+        ${board.parts.map(part => `<li><code>${esc(part.file)}</code> at <code>0x${part.offset.toString(16)}</code>, ${size(part.bytes)}, SHA-256 <code title="${esc(part.sha256)}">${esc(part.sha256.slice(0, 16))}</code></li>`).join('\n        ')}
+      </ul>
+      <p class="install-status" id="status-${esc(id)}" aria-live="polite">Not checked yet.</p>
+      <div class="actions"><button class="play check" data-board="${esc(id)}">Check the files</button>
+      <esp-web-install-button id="install-${esc(id)}" hidden><button slot="activate" class="play">Install on the ${esc(BOARDS[id].title)}</button><span slot="unsupported">This browser cannot reach a USB port. Use Chrome or Edge on a computer.</span><span slot="not-allowed">Installing needs this page over https.</span></esp-web-install-button></div>
+    </div></section>`).join('\n    ');
+  const data = JSON.stringify({ version: fw.release.replace(/^v/, ''), boards: Object.fromEntries(Object.entries(fw.boards).map(([id, b]) => [id, { name: b.name, parts: b.parts.map(({ file, offset, sha256 }) => ({ file, offset, sha256 })) }])) }).replace(/</g, '\\u003c');
+  return head(site, 'Install | Hocus Pocket', 'Put the Hocus Pocket console on an ESP32-S3 board from your browser. The page checks every file before it writes anything.',
+    '/install/', { '@type': 'WebPage', name: 'Install the console' }, null, "'self' blob:", site.ewtStyles) +
+    masthead('install') + `  <main id="main">
+    <section class="page-head"><h1>Install the console</h1><p>Put Hocus Pocket ${esc(fw.release)} on your board from this page.<br>It needs Chrome or Edge on a computer, and a USB cable.</p></section>
+    <section class="note-section"><h2>Before you start</h2><div>
+      <p>Installing replaces whatever the board runs now. A board that already runs Hocus Pocket keeps its saved scores, unless you choose to erase it when the installer asks.</p>
+      <p>This release carries every game in the starter: ${Object.values(site.pin.games).map(({ cart }) => esc(cart.title)).join(' and ')}.</p>
+      <p class="unavailable">Nobody has installed this release from this page on a real board yet. If it fails, <a href="${STARTER}/blob/main/docs/BUILDING-FIRMWARE.md">the starter's firmware guide</a> shows how to flash from a terminal, and <a href="${STARTER}/issues">an issue</a> tells us.</p>
+    </div></section>
+    ${boards}
+    <section class="note-section"><h2>Where it comes from</h2><div>
+      <p>The files are the starter's <a href="${release}">release ${esc(fw.release)}</a>, built from commit <code>${esc(fw.commit.slice(0, 12))}</code> on GitHub's own machines and signed there. This site copied them after checking that signature. Before anything reaches your board, your browser fetches each file again and checks its SHA-256 against the list above.</p>
+      <p>The installer is <a href="https://github.com/esphome/esp-web-tools">ESP Web Tools</a> ${esc(site.ewt)}, served from this site with <a href="/install/esp-web-tools/LICENSE.txt">its licence</a> and <a href="/install/esp-web-tools/licences/PACKAGES.txt">the licences of the code it bundles</a>. It talks to the board over Web Serial. The firmware's own licence is <a href="/install/LICENSE.txt">the starter's</a>.</p>
+    </div></section>
+  </main>
+  <script type="application/json" id="hocus-firmware">${data}</script>
+  <script type="module" src="/install/install.js"></script>
+` + tail(site, []);
+}
+
 // Every page, by path. The sitemap lists these and the browser checks visit them.
-const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/made-with-ai/'];
+const paths = pin => ['/', '/games/', ...Object.keys(pin.games).map(id => '/games/' + id + '/'), '/install/', '/made-with-ai/'];
 
 // The files for crawlers and agents. Plain ASCII: the web server names no character set for them.
 function robots() {
@@ -281,7 +326,7 @@ function llms(site) {
 
 > An open pocket console built on the ESP32-S3. A game is one JavaScript file that runs in a browser and on the console. AI models write much of the code, the documents and the games; people decide what gets made, test it and answer for it.
 
-This site plays each game straight from the starter repository on GitHub, at commit ${site.pin.commit.slice(0, 12)}. The visitor's browser checks every file against its SHA-256 before a sealed player with no network runs it. The site keeps no copy of any game. Firmware installs and listings from other people are not open yet.
+This site plays each game straight from the starter repository on GitHub, at commit ${site.pin.commit.slice(0, 12)}. The visitor's browser checks every file against its SHA-256 before a sealed player with no network runs it. The site keeps no copy of any game. The console's firmware can be installed from the browser at /install/; listings from other people are not open yet.
 
 ## The games
 
@@ -295,10 +340,11 @@ ${games}
 
 ## About this site
 
+- [Install the console](${ORIGIN}/install/): the starter's firmware release, written to an ESP32-S3 board over Web Serial after a SHA-256 check in the browser
 - [Made with AI](${ORIGIN}/made-with-ai/): which model made which part, and who directed it
 - [The pin](${ORIGIN}/games.json): the starter commit and the file hashes this site was built from
 - [This site's source](${PORTAL}): AGPL-3.0
 `;
 }
 
-module.exports = { home, gallery, game, madeWithAi, policy, paths, robots, sitemap, llms };
+module.exports = { home, gallery, game, install, BOARDS, madeWithAi, policy, paths, robots, sitemap, llms };

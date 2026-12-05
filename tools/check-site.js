@@ -217,7 +217,8 @@ async function pagesCheck(browser, files, shots) {
         // The page's own policy lets it frame the player's domain and nothing else.
         const policy = await page.$eval('meta[http-equiv="Content-Security-Policy"]', meta => meta.content);
         assert.equal(/(?:^|; )frame-src ([^;]*)/.exec(policy)[1], PLAY, at + ': frame-src');
-        assert.equal(/(?:^|; )connect-src ([^;]*)/.exec(policy)[1], RAW, at + ': connect-src');
+        // Pages fetch games from GitHub; the install page fetches the firmware from this site and hands it on as blob: addresses.
+        assert.equal(/(?:^|; )connect-src ([^;]*)/.exec(policy)[1], at === '/install/' ? "'self' blob:" : RAW, at + ': connect-src');
         assert.equal(await page.locator('h1').count(), 1, at + ': one main heading');
         // What search engines and link previews read: the production address, and data that parses.
         assert.equal(await page.$eval('link[rel="canonical"]', l => l.href), PORTAL + at, at + ': canonical');
@@ -226,7 +227,7 @@ async function pagesCheck(browser, files, shots) {
         assert.equal(data['@context'], 'https://schema.org', at + ': structured data');
         assert.equal(data.url, PORTAL + at, at + ': structured data url');
         assert.match(await page.title(), /Hocus Pocket/, at);
-        assert.equal(await page.locator('header nav a').count(), 3, at + ': navigation');
+        assert.equal(await page.locator('header nav a').count(), 4, at + ': navigation');
         for (const href of await page.$$eval('a[href^="/"]', links => links.map(a => a.getAttribute('href')))) {
           let name = href.split('#')[0].slice(1);
           if (!name || name.endsWith('/')) name += 'index.html';
@@ -407,10 +408,55 @@ async function tampered(browser, files) {
   }
 }
 
+// The install page hands the installer only firmware whose every file matched its SHA-256, and says so.
+async function installCheck(browser, files) {
+  const firmware = JSON.parse(fs.readFileSync(path.join(root, 'vendor/firmware/firmware.json'), 'utf8'));
+  const boards = Object.keys(firmware.boards);
+  const { context, page, errors } = await open(browser, files, rawGames());
+  try {
+    await page.goto(PORTAL + '/install/');
+    await page.waitForFunction(() => customElements.get('esp-web-install-button'));
+    for (const id of boards) {
+      await page.click('button.check[data-board="' + id + '"]');
+      await page.waitForFunction(b => /Every file matches/.test(document.getElementById('status-' + b).textContent), id, { timeout: 30000 });
+      assert.equal(await page.isVisible('#install-' + id), true, id + ': the installer is shown');
+      // The manifest the installer reads: the release's offsets, and parts that are the checked bytes.
+      const handed = await page.evaluate(async b => {
+        const manifest = await (await fetch(document.getElementById('install-' + b).getAttribute('manifest'))).json();
+        const parts = [];
+        for (const part of manifest.builds[0].parts) {
+          const bytes = await (await fetch(part.path)).arrayBuffer();
+          parts.push({ offset: part.offset, blob: part.path.startsWith('blob:'), sha256: Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), x => x.toString(16).padStart(2, '0')).join('') });
+        }
+        return { chip: manifest.builds[0].chipFamily, erase: manifest.new_install_prompt_erase, parts };
+      }, id);
+      assert.deepEqual(handed, { chip: 'ESP32-S3', erase: true, parts: firmware.boards[id].parts.map(p => ({ offset: p.offset, blob: true, sha256: p.sha256 })) }, id + ': the manifest handed on');
+    }
+    // Pressing Install with no board to pick opens the installer's own help, with nothing blocked by the page's policy.
+    await page.click('#install-' + boards[0] + ' [slot="activate"]');
+    await page.waitForFunction(() => { const d = document.querySelector('ewt-no-port-picked-dialog'); return d && /No port selected/.test(d.shadowRoot.textContent); });
+    assert.deepEqual(errors, [], 'errors on the install page');
+    console.log('ok install page: ' + boards.join(', ') + ' checked in the browser and handed on as the release\'s bytes at its offsets; Install with no board opens the installer\'s help');
+  } finally { await shut(context); }
+  if (!files) return;
+  // A file that is not the release's: refused, and the installer never appears.
+  const changed = new Map(files), file = 'install/' + boards[0] + '/hocuspocket.bin';
+  changed.set(file, Buffer.concat([files.get(file).subarray(0, 4096), Buffer.from([files.get(file)[4096] ^ 1]), files.get(file).subarray(4097)]));
+  const bad = await open(browser, changed, rawGames());
+  try {
+    await bad.page.goto(PORTAL + '/install/');
+    await bad.page.click('button.check[data-board="' + boards[0] + '"]');
+    await bad.page.waitForFunction(b => /is not the released file/.test(document.getElementById('status-' + b).textContent), boards[0], { timeout: 30000 });
+    assert.equal(await bad.page.isVisible('#install-' + boards[0]), false, 'no installer for a changed file');
+    assert.equal(await bad.page.getAttribute('#install-' + boards[0], 'manifest'), null, 'no manifest for a changed file');
+    console.log('ok install page: one changed bit in ' + file + ' is refused, and nothing is offered to install');
+  } finally { await shut(bad.context); }
+}
+
 (async () => {
   const args = process.argv.slice(2);
   const take = flag => { const at = args.indexOf(flag); return at >= 0 ? args.splice(at, 2)[1] : null; };
-  const all = ['replay', 'player', 'pages', 'a11y', 'budget', 'sealed', 'stuck', 'tampered'], onLive = ['replay', 'player', 'pages', 'a11y'];
+  const all = ['replay', 'player', 'pages', 'install', 'a11y', 'budget', 'sealed', 'stuck', 'tampered'], onLive = ['replay', 'player', 'pages', 'install', 'a11y'];
   const chosen = take('--only'), shots = take('--shots');
   const live = args[0] === '--live' && args.length === 1;
   const only = chosen ? chosen.split(',') : live ? onLive : all;
@@ -424,6 +470,7 @@ async function tampered(browser, files) {
     if (only.includes('replay')) await replay(browser, files);
     if (only.includes('player')) await player(browser, files);
     if (only.includes('pages')) await pagesCheck(browser, files, shots);
+    if (only.includes('install')) await installCheck(browser, files);
     if (only.includes('a11y')) await a11y(browser, files);
     if (only.includes('budget')) await budget(browser, files);
     if (only.includes('sealed')) await sealed(browser, scratch);
