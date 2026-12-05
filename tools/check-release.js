@@ -165,6 +165,10 @@ function checkGames(files) {
   for (const [id, game] of Object.entries(pin.games)) {
     need(/^[a-z0-9][a-z0-9-]*$/.test(id), 'games.json: bad game id ' + id);
     need(object(game) && object(game.files) && Object.keys(game.files).length > 0, 'games.json: ' + id + ' lists no files');
+    if (game.repository !== undefined || game.commit !== undefined) {
+      need(typeof game.repository === 'string' && /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(game.repository), 'games.json: ' + id + ' names a bad repository');
+      need(typeof game.commit === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(game.commit), 'games.json: ' + id + ' must pin a full commit id');
+    }
     for (const [name, hash] of Object.entries(game.files)) {
       safePath(name);
       need(typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash), 'games.json: bad SHA-256 for ' + id + '/' + name);

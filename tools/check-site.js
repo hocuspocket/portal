@@ -10,7 +10,8 @@
  * A release folder holds manifest.json and portal.tar.gz. The archive is
  * verified first, then served to Chromium by tools/lib/live.js as
  * https://hocuspocket.com and https://play.hocus-pocket.com, with the games
- * answered from vendor/starter as GitHub's raw host would. No request reaches
+ * answered from vendor/starter and the pinned checkouts in sources/ (tools/lib/sources.js)
+ * as GitHub's raw host would. No request reaches
  * the network. --live asks the real site instead, and can only run the
  * sections that need no made-up site.
  * Written by Claude (Anthropic) in Claude Code. */
@@ -25,6 +26,7 @@ const { build } = require('./build-site');
 const { serve, observe, SLOW_4G, PORTAL, PLAY, RAW } = require('./lib/live');
 const root = path.resolve(__dirname, '..');
 const vendor = path.join(root, 'vendor/starter');
+const sources = require('./lib/sources');
 const pin = JSON.parse(fs.readFileSync(path.join(root, 'games.json'), 'utf8'));
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const GAME_FILES = ['assets.js', 'cart.json', 'game.js', 'tape.json'];
@@ -34,10 +36,11 @@ const SAY = { hash: 'The game on GitHub is not the one that was reviewed. It was
 // The games as GitHub's raw host would answer for them, keyed by the path after the host name.
 function rawGames(change) {
   const games = new Map();
-  for (const id of Object.keys(pin.games)) for (const name of GAME_FILES) {
-    let bytes = fs.readFileSync(path.join(vendor, 'games', id, name));
+  for (const id of Object.keys(pin.games)) for (const name of sources.filesOf(pin, id)) {
+    let bytes = sources.read(pin, id, name);
     if (change) bytes = change(id, name, bytes);
-    if (bytes) games.set(pin.repository + '/' + pin.commit + '/games/' + id + '/' + name, bytes);
+    const game = pin.games[id];
+    if (bytes) games.set((game.repository || pin.repository) + '/' + (game.commit || pin.commit) + '/games/' + id + '/' + name, bytes);
   }
   return games;
 }
@@ -80,10 +83,11 @@ function onlyOurHosts(log, what) {
   return hosts;
 }
 
-// Each game's tape, played in the sealed frame, must reach the sums in the starter's golden file.
+// Each game's tape, played in the sealed frame, must reach the sums in its golden file. A game that
+// draws straight to the browser's canvas has no console picture: its tape must play through clean.
 async function replay(browser, files) {
-  const SG = require(path.join(vendor, 'tools/sim-common.js'));
   for (const id of Object.keys(pin.games)) {
+    const dir = sources.dirOf(pin, id), SG = require(path.join(dir, 'tools/sim-common.js'));
     const { context, page, errors } = await open(browser, files, rawGames(), { init: () => {
       window.__HOCUS_CHECK = { rate: 240, proof: true };
       window.addEventListener('hocus:proof', event => { window.__proof = event.detail; });
@@ -92,12 +96,19 @@ async function replay(browser, files) {
       await page.goto(PORTAL + '/games/' + id + '/');
       await page.waitForFunction(() => window.__proof, null, { timeout: 120000 });
       const got = await page.evaluate(() => window.__proof);
-      const tape = JSON.parse(fs.readFileSync(path.join(vendor, 'games', id, 'tape.json')));
-      const golden = JSON.parse(fs.readFileSync(path.join(vendor, 'games', id, 'golden.json')));
+      const tape = JSON.parse(sources.read(pin, id, 'tape.json'));
+      if (sources.isCanvas(pin, id)) {
+        assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
+        assert(got.rgba.some((v, i) => i % 4 !== 3 && v !== got.rgba[i % 4]), id + ': the canvas shows a picture');
+        assert.deepEqual(errors, [], id + ': errors on the page');
+        console.log('ok ' + id + ' in the sealed frame: its tape of ' + tape.ticks + ' ticks plays through on the canvas without an error');
+        continue;
+      }
+      const golden = JSON.parse(fs.readFileSync(path.join(dir, 'games', id, 'golden.json')));
       assert.deepEqual(got.pix, golden.pix, id + ': golden pixel samples');
       assert.equal(got.roll, golden.pixRoll, id + ': golden pixel roll');
       assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
-      const inst = SG.boot({ scripts: ['games/' + id + '/assets.js', 'games/' + id + '/game.js'], base: 'games/' + id + '/', name: id },
+      const inst = SG.boot({ scripts: sources.scriptsOf(pin, id), base: 'games/' + id + '/', name: id },
         Object.fromEntries(new URLSearchParams(tape.query)), { text: true });
       SG.run(inst, tape.ticks, tape.tape, 1);
       const final = SG.hashFB(inst), fb = inst.emu.fb(), pal = inst.palette();

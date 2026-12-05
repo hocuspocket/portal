@@ -50,4 +50,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npx --no-install playwright install --with-deps chromium
+      - name: The pinned games from other repositories, for the checks and the cards
+        run: bash tools/fetch-sources.sh
       - run: node tools/watch-production.js

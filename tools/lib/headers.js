@@ -13,7 +13,7 @@
  * process of its own, so a game that never returns does not freeze the portal
  * page. That last one is a request, not a promise: see the README. */
 const PORTAL = 'https://hocuspocket.com', PLAY = 'https://play.hocus-pocket.com';
-const FRAME_POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self'; base-uri 'none'; form-action 'none'";
+const FRAME_POLICY = "default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self'; img-src blob:; media-src blob:; base-uri 'none'; form-action 'none'";
 const HEADERS = {
   portal: { 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
     'content-security-policy': "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" },

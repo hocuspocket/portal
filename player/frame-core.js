@@ -10,7 +10,12 @@ const BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b', 'c', 'start', 'select'
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
   w: 'up', s: 'down', a: 'left', d: 'right', j: 'a', z: 'a', k: 'b', x: 'b', l: 'c', c: 'c',
   ';': 'd', v: 'd', Enter: 'start', ' ': 'start', Backspace: 'select', Tab: 'select' };
-const MAX_SOURCE = 1 << 20, MAX_TICKS = 1 << 18;
+const MAX_SOURCE = 8 << 20, MAX_SCRIPTS = 64, MAX_TOTAL = 48 << 20, MAX_TICKS = 1 << 18;
+// Music and pictures a game names by path, relative to its folder. Each arrives as checked bytes
+// and becomes a blob: address made here; the frame's policy loads media from nowhere else.
+const MAX_MEDIA = 128, MAX_MEDIA_BYTES = 96 << 20;
+const MEDIA_PATH = /^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9._-]*)*\.(mp3|ogg|wav|png)$/;
+const MEDIA_TYPE = { mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav', png: 'image/png' };
 const host = window.parent;
 const canvas = document.getElementById('screen');
 function say(message) { host.postMessage(message, '*'); }
@@ -24,9 +29,24 @@ function checked(m) {
   if (!t || !Number.isInteger(t.ticks) || t.ticks < 1 || t.ticks > MAX_TICKS || !Array.isArray(t.tape) || t.tape.length > MAX_TICKS) {
     throw new Error('The game has no usable tape');
   }
+  // Scripts beyond assets.js and game.js: data that runs before them, and the files the
+  // game's registration loads at its first launch, after them.
+  const scripts = name => {
+    const list = m[name] === undefined ? [] : m[name];
+    if (!Array.isArray(list) || list.length > MAX_SCRIPTS || list.some(s => typeof s !== 'string' || s.length > MAX_SOURCE)) {
+      throw new Error('The game was not handed over whole');
+    }
+    return list;
+  };
+  const before = scripts('scripts'), after = scripts('load');
+  if ([m.assets, m.game].concat(before, after).reduce((n, s) => n + s.length, 0) > MAX_TOTAL) throw new Error('The game is too big');
+  const expect = m.expect === undefined ? [] : m.expect;
+  if (!Array.isArray(expect) || expect.length > MAX_MEDIA || expect.some(p => typeof p !== 'string' || !MEDIA_PATH.test(p))) {
+    throw new Error('The game names media the player cannot take');
+  }
   const rate = m.rate === undefined ? 1 : Number(m.rate);
   if (!Number.isFinite(rate) || rate <= 0 || rate > 600) throw new Error('rate must be greater than zero');
-  return { id: m.id, assets: m.assets, game: m.game, query: m.query, ticks: t.ticks, tape: t.tape,
+  return { id: m.id, assets: m.assets, game: m.game, before, after, expect, query: m.query, ticks: t.ticks, tape: t.tape,
     sample: Number.isInteger(t.sample) && t.sample > 0 ? t.sample : 0, rate, proof: m.proof === true };
 }
 
@@ -77,11 +97,73 @@ function unplug() {
   if ('parseHTMLUnsafe' in Document) Object.defineProperty(Document, 'parseHTMLUnsafe', { value: undefined, writable: false, configurable: false });
 }
 
+// The game's music and pictures. A game sets .src to its base and a path, as it would on the
+// web shell; the setter swaps in the blob: address of the checked file. A file the page has not
+// sent yet (music waits for the first press) is remembered with its element and put in place
+// when it comes, and a play() asked for meanwhile is played then. Any other address is left
+// out, and the policy would refuse it anyway.
+const media = { base: null, expect: new Set(), files: new Map(), bytes: 0, pending: new Map(), wants: new WeakSet() };
+let srcOf = null;
+function hookMedia() {
+  const hooks = new Map();
+  for (const proto of [HTMLMediaElement.prototype, HTMLImageElement.prototype]) {
+    const d = Object.getOwnPropertyDescriptor(proto, 'src');
+    hooks.set(proto, d.set);
+    Object.defineProperty(proto, 'src', { configurable: false, enumerable: d.enumerable, get: d.get, set(value) { route(this, String(value)); } });
+  }
+  srcOf = el => hooks.get(el instanceof HTMLMediaElement ? HTMLMediaElement.prototype : HTMLImageElement.prototype);
+  const play = HTMLMediaElement.prototype.play, pause = HTMLMediaElement.prototype.pause;
+  Object.defineProperty(HTMLMediaElement.prototype, 'play', { configurable: false, writable: false, value() {
+    if (media.pending.has(this)) { media.wants.add(this); return Promise.resolve(); }
+    return play.call(this);
+  } });
+  Object.defineProperty(HTMLMediaElement.prototype, 'pause', { configurable: false, writable: false, value() {
+    media.wants.delete(this);
+    return pause.call(this);
+  } });
+  media.play = play;
+  // new Audio(address) sets its source inside the browser, past the setter, so it is made here instead.
+  Object.defineProperty(window, 'Audio', { configurable: false, writable: false, value: function Audio(src) {
+    const el = document.createElement('audio');
+    el.preload = 'auto';
+    if (src !== undefined) el.src = src;
+    return el;
+  } });
+}
+function route(el, address) {
+  const rel = media.base && address.startsWith(media.base) ? address.slice(media.base.length) : address;
+  const url = media.files.get(rel);
+  media.pending.delete(el);
+  if (url) { srcOf(el).call(el, url); return; }
+  el.removeAttribute('src');
+  if (media.expect.has(rel)) media.pending.set(el, rel);
+}
+function addMedia(files) {
+  if (!files || typeof files !== 'object') return;
+  for (const [rel, bytes] of Object.entries(files)) {
+    if (!media.expect.has(rel) || media.files.has(rel) || !(bytes instanceof ArrayBuffer)) continue;
+    if (media.bytes + bytes.byteLength > MAX_MEDIA_BYTES) break;
+    media.bytes += bytes.byteLength;
+    const url = URL.createObjectURL(new Blob([bytes], { type: MEDIA_TYPE[rel.split('.').pop()] }));
+    media.files.set(rel, url);
+    for (const [el, want] of Array.from(media.pending)) {
+      if (want !== rel) continue;
+      media.pending.delete(el);
+      srcOf(el).call(el, url);
+      if (media.wants.has(el)) media.play.call(el).catch(() => {});
+    }
+  }
+}
+
 function start(message) {
   const o = checked(message);
   unplug();
+  hookMedia();
+  for (const rel of o.expect) media.expect.add(rel);
+  addMedia(message.media);
   // The game's own source. It sees the console (HOCUS, ROM) and whatever the frame can reach, which is nothing.
-  const cartridge = new Function('window', 'location', 'localStorage', 'HOCUS', 'ROM', '"use strict";\n' + o.assets + '\n' + o.game);
+  const cartridge = new Function('window', 'location', 'localStorage', 'HOCUS', 'ROM', '"use strict";\n' +
+    o.before.concat([o.assets, o.game], o.after).join('\n'));
   canvas.style.imageRendering = 'pixelated';
   const ctx = canvas.getContext('2d', { alpha: false });
   ctx.imageSmoothingEnabled = false;
@@ -108,6 +190,7 @@ function start(message) {
     SHIM(scope, place, store);
     cartridge(scope, place, store, scope.HOCUS, scope.ROM);
     if (!def) throw new Error('The game did not register itself');
+    media.base = typeof def.base === 'string' ? def.base : '';
     emu = scope.HOCUS.emu;
     game = def.create({ canvas, ctx, W: 320, H: 240, input, font: scope.ROM.font,
       base: def.base, muted() { return true; }, setStatus() {}, home() { player.pause(); } });
@@ -251,6 +334,7 @@ if (host === window || window.origin !== 'null') {
     else if (m.t === 'press') player.press(String(m.source), m.btn);
     else if (m.t === 'release') player.release(String(m.source));
     else if (m.t === 'focus') player.focus();
+    else if (m.t === 'media') addMedia(m.media);
     else if (m.t === 'inspect') say({ t: 'inspect', n: m.n, ...player.inspect() });
   });
   // The beat tells the page the frame is alive. A game stuck in a loop stops it.

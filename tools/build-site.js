@@ -35,9 +35,15 @@ function build(target, play, pin, firmware) {
   if (!pin.games[pin.featured]) throw new Error('games.json: the featured game is not listed');
   for (const [id, entry] of Object.entries(pin.games)) {
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || entry.cart.id !== id) throw new Error('games.json: bad game id ' + id);
-    for (const name of ['assets.js', 'game.js', 'tape.json']) {
+    if (entry.repository !== undefined && !/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(entry.repository)) throw new Error('games.json: ' + id + ' names a bad repository');
+    if (entry.commit !== undefined && !/^[a-f0-9]{40}$|^[a-f0-9]{64}$/.test(entry.commit)) throw new Error('games.json: ' + id + ' must pin a full commit id');
+    if ((entry.repository === undefined) !== (entry.commit === undefined)) throw new Error('games.json: ' + id + ' names a repository and a commit, or neither');
+    const x = entry.cart.files || {}, names = ['game.js', 'tape.json'].concat(entry.files['assets.js'] ? ['assets.js'] : [], x.scripts || [], x.load || [], x.media || []);
+    for (const name of names) {
+      if (!/^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9._-]*)*\.[a-z0-9]+$/.test(name) && !/^[a-z0-9][a-z0-9._-]*$/.test(name)) throw new Error('games.json: ' + id + ' names a bad file ' + name);
       if (!/^[a-f0-9]{64}$/.test(entry.files[name] || '')) throw new Error('games.json: ' + id + ' has no hash for ' + name);
     }
+    for (const name of x.media || []) if (!/\.(mp3|ogg|wav|png)$/.test(name)) throw new Error('games.json: ' + id + ' lists ' + name + ' as media');
   }
   // The style attributes in the installer's templates, by hash, for the install page's policy.
   const ewtStyles = [...new Set(fs.readdirSync(path.join(root, 'vendor/esp-web-tools/web')).sort().flatMap(name =>
@@ -84,7 +90,8 @@ function build(target, play, pin, firmware) {
   write('llms.txt', pages.llms(site));
   // The pin, published as it was used, without the notes that only the pages need.
   write('games.json', JSON.stringify({ repository: pin.repository, commit: pin.commit,
-    games: Object.fromEntries(Object.entries(pin.games).map(([id, g]) => [id, { files: g.files }])) }, null, 2) + '\n');
+    games: Object.fromEntries(Object.entries(pin.games).map(([id, g]) => [id,
+      Object.assign(g.repository ? { repository: g.repository, commit: g.commit } : {}, { files: g.files })])) }, null, 2) + '\n');
   for (const name of ['style.css', 'host.js', 'favicon.svg', 'fonts/Commissioner-latin.woff2', 'fonts/OFL.txt']) copy('site/' + name, name);
   for (const id of Object.keys(pin.games)) copy('site/cards/' + id + '.png', 'cards/' + id + '.png');
   copy('LICENSE', 'LICENSE.txt');

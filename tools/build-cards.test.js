@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, '..');
 function copy(t, change) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cards-test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const p of ['tools/build-cards.js', 'games.json', 'vendor/starter', 'site/cards'])
+  for (const p of ['tools/build-cards.js', 'tools/lib/sources.js', 'games.json', 'vendor/starter', 'site/cards'])
     fs.cpSync(path.join(root, p), path.join(dir, p), { recursive: true });
   change(dir);
   return spawnSync(process.execPath, [path.join(dir, 'tools/build-cards.js'), '--check'], { encoding: 'utf8' });

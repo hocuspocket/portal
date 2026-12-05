@@ -25,6 +25,8 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npx --no-install playwright install --with-deps chromium
+      - name: The pinned games from other repositories, for the checks and the cards
+        run: bash tools/fetch-sources.sh
       - name: Build the release this change would ship
         run: bash tools/build-release.sh
       - name: Archive rules, the watch and a second build with the same bytes

@@ -67,14 +67,24 @@ function masthead(current) {
 `;
 }
 
+// Where a game comes from: its own repository and commit when the pin names them, else the pin's.
+function source(site, id) {
+  const g = site.pin.games[id];
+  return { repository: g.repository || site.pin.repository, commit: g.commit || site.pin.commit };
+}
+const rawOf = from => 'https://raw.githubusercontent.com/' + from.repository + '/' + from.commit + '/';
+
 // The data a page's player needs: where the frame lives, where the games are, and what each file must hash to.
 function tail(site, ids) {
   const games = {};
   for (const id of ids) {
-    const { cart, files } = site.pin.games[id];
-    games[id] = { title: cart.title, files: { 'assets.js': files['assets.js'], 'game.js': files['game.js'], 'tape.json': files['tape.json'] } };
+    const { cart, files } = site.pin.games[id], from = source(site, id);
+    const x = cart.files || {}, names = ['assets.js', 'game.js', 'tape.json'].filter(n => files[n]).concat(x.scripts || [], x.load || [], x.media || []);
+    games[id] = { title: cart.title, files: Object.fromEntries(names.map(n => [n, files[n]])) };
+    if (from.repository !== site.pin.repository || from.commit !== site.pin.commit) games[id].raw = rawOf(from);
+    if (x.scripts || x.load || x.media) games[id].extras = { scripts: x.scripts || [], load: x.load || [], media: x.media || [] };
   }
-  const data = { play: site.play, raw: 'https://raw.githubusercontent.com/' + site.pin.repository + '/' + site.pin.commit + '/', games };
+  const data = { play: site.play, raw: rawOf(site.pin), games };
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return `  <footer><a class="wordmark" href="/">Hocus Pocket</a><p>An open pocket console.</p><a href="/news/">News</a><a href="${PORTAL}">This site's source (AGPL-3.0)</a><a href="${STARTER}">The starter on GitHub</a></footer>
   <noscript><p class="noscript">The games need JavaScript. You can still read the page and open the starter on GitHub.</p></noscript>
@@ -84,7 +94,7 @@ ${ids.length ? `  <script type="application/json" id="hocus-data">${json}</scrip
 }
 
 function credits(cart) {
-  return `<dl class="credits"><div><dt>By</dt><dd>${list(cart.by)}</dd></div><div><dt>Made with</dt><dd>${list(cart.made_with)}</dd></div><div><dt>Licence</dt><dd>${list(cart.license)}</dd></div></dl>`;
+  return `<dl class="credits"><div><dt>By</dt><dd>${list(cart.by)}</dd></div><div><dt>Made with</dt><dd>${list(cart.made_with)}</dd></div><div><dt>Licence</dt><dd>${list(cart.license)}</dd></div>${cart.music ? `<div><dt>Music</dt><dd>${esc(cart.music)}</dd></div>` : ''}</dl>`;
 }
 
 // The console, drawn, with one game on its screen. `name` prefixes the ids the player script looks for.
@@ -199,7 +209,9 @@ function videoGame(cart) {
 
 function game(site, id) {
   const { cart, help } = site.pin.games[id];
-  const folder = STARTER + '/tree/' + site.pin.commit + '/games/' + id;
+  const from = source(site, id), repo = 'https://github.com/' + from.repository;
+  const folder = repo + '/tree/' + from.commit + '/games/' + id;
+  const inStarter = from.repository === site.pin.repository;
   const others = Object.values(site.pin.games).filter(g => g.cart.id !== id).map(g => `<a href="/games/${esc(g.cart.id)}/">${esc(g.cart.title)}</a>`).join(' ');
   return head(site, cart.title + ' | Hocus Pocket', cart.title + ': ' + cart.tagline + '. Play it in your browser on Hocus Pocket.',
     '/games/' + id + '/', Object.assign(videoGame(cart), { image: ORIGIN + '/cards/' + id + '.png' }), id) +
@@ -221,10 +233,11 @@ function game(site, id) {
       </div>
     </section>
     <section class="note-section" aria-labelledby="from-heading"><h2 id="from-heading">Where it comes from</h2><div>
-      <p>This page fetched the game from <a href="${folder}">its folder on GitHub</a>, at commit <code>${esc(site.pin.commit.slice(0, 12))}</code> of the starter. Your browser checked each file against the hash recorded when this page was built, then handed the game to a sealed player that has no network.</p>
+      <p>This page fetched the game from <a href="${folder}">its folder on GitHub</a>, at commit <code>${esc(from.commit.slice(0, 12))}</code> of ${inStarter ? 'the starter' : `<a href="${repo}">${esc(from.repository)}</a>`}. Your browser checked each file against the hash recorded when this page was built, then handed the game to a sealed player that has no network.</p>
       <p>The portal keeps no copy of the game.</p>
-      <p>The console's firmware carries every game in the starter, this one included. <a href="/install/">Install it from this site</a>.</p>
-      <a href="${STARTER}/fork">Fork the starter and change it</a>
+      ${inStarter ? `<p>The console's firmware carries every game in the starter, this one included. <a href="/install/">Install it from this site</a>.</p>
+      <a href="${STARTER}/fork">Fork the starter and change it</a>` : `<p>The game's own repository builds it into a console firmware of its own, with the rest of its collection.</p>
+      <a href="${repo}">Open the repository</a>`}
     </div></section>
     ${others ? `<section class="note-section" aria-labelledby="more-heading"><h2 id="more-heading">More games</h2><div class="more-games">${others}</div></section>` : ''}
   </main>

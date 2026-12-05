@@ -14,6 +14,7 @@
   const games = [];
   // The checks set this before the page loads, to run a tape fast and ask the frame for its sums.
   const check = window.__HOCUS_CHECK || {};
+  // assets.js is left out by a game that keeps its tables in game.js.
   const FILES = ['assets.js', 'game.js', 'tape.json'];
   const SAY = {
     fetch: 'GitHub did not send the game. Try again in a minute.',
@@ -28,20 +29,42 @@
     return Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  // Every file, whole and as reviewed, or nothing.
+  // One file of a game, from its repository at the pinned commit, as reviewed, or an error.
+  async function fetchChecked(id, name) {
+    const spec = data.games[id];
+    let bytes;
+    try {
+      const response = await fetch((spec.raw || data.raw) + 'games/' + id + '/' + name, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (!response.ok) throw new Error(String(response.status));
+      bytes = await response.arrayBuffer();
+    } catch (error) { throw Object.assign(new Error(name + ': ' + error.message), { kind: 'fetch' }); }
+    if (!spec.files[name] || await sha256(bytes) !== spec.files[name]) throw Object.assign(new Error(name), { kind: 'hash' });
+    return bytes;
+  }
+  const extras = id => data.games[id].extras || {};
+  const isSound = name => !/\.png$/.test(name);
+
+  // Every script and picture, whole and as reviewed, or nothing. Music waits for the first press.
   async function fetchGame(id) {
-    const spec = data.games[id], out = {};
-    await Promise.all(FILES.map(async name => {
-      let bytes;
-      try {
-        const response = await fetch(data.raw + 'games/' + id + '/' + name, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-        if (!response.ok) throw new Error(String(response.status));
-        bytes = await response.arrayBuffer();
-      } catch (error) { throw Object.assign(new Error(name + ': ' + error.message), { kind: 'fetch' }); }
-      if (await sha256(bytes) !== spec.files[name]) throw Object.assign(new Error(name), { kind: 'hash' });
-      out[name] = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    }));
+    const x = extras(id), out = { media: {} };
+    const text = FILES.filter(name => name !== 'assets.js' || data.games[id].files[name]).concat(x.scripts || [], x.load || []);
+    await Promise.all(text.map(async name => { out[name] = new TextDecoder('utf-8', { fatal: true }).decode(await fetchChecked(id, name)); })
+      .concat((x.media || []).filter(name => !isSound(name)).map(async name => { out.media[name] = await fetchChecked(id, name); })));
     return out;
+  }
+  function fetchSounds(game) {
+    const names = (extras(game.id).media || []).filter(isSound);
+    if (game.sounds || !names.length) return;
+    game.sounds = true;
+    // A file at a time, so the first piece of music plays while the rest come in.
+    (async () => {
+      for (const name of names) {
+        let bytes;
+        try { bytes = await fetchChecked(game.id, name); } catch (error) { if (error.kind === 'hash') { fail(game, 'hash'); return; } continue; }
+        if (game.failed) return;
+        if (game.frame && game.frame.contentWindow) game.frame.contentWindow.postMessage({ t: 'media', media: { [name]: bytes } }, '*', [bytes]);
+      }
+    })();
   }
 
   function showStatus(game) {
@@ -108,6 +131,7 @@
     if (game.play) game.play.addEventListener('click', () => {
       tell(game, { t: 'takeover' });
       game.live = true;
+      fetchSounds(game);
       if (game.pad) game.pad.hidden = false;
       activate(game);
       tell(game, { t: 'focus' });
@@ -124,7 +148,7 @@
       const btn = button.dataset.btn;
       const press = source => {
         if (!game.loaded || game.failed) return;
-        if (!game.live) { game.live = true; game.pad.hidden = false; }
+        if (!game.live) { game.live = true; game.pad.hidden = false; fetchSounds(game); }
         if (game.paused || games.some(other => other !== game && !other.paused)) activate(game);
         tell(game, { t: 'press', btn, source });
       };
@@ -150,12 +174,17 @@
   }
 
   function hand(game) {
-    if (!game.ready || !game.source || game.loaded || game.failed) return;
+    if (!game.ready || !game.source || game.handed || game.loaded || game.failed || !game.frame) return;
+    game.handed = true;
     let tape;
     try { tape = JSON.parse(game.source['tape.json']); } catch (error) { fail(game, 'hash'); return; }
-    tell(game, { t: 'load', id: game.id, assets: game.source['assets.js'], game: game.source['game.js'],
+    const x = extras(game.id), src = game.source;
+    const pictures = Object.values(src.media).filter(bytes => bytes instanceof ArrayBuffer);
+    game.frame.contentWindow.postMessage({ t: 'load', id: game.id, assets: src['assets.js'] || '', game: src['game.js'],
+      scripts: (x.scripts || []).map(name => src[name]), load: (x.load || []).map(name => src[name]), expect: x.media || [], media: src.media,
       query: typeof tape.query === 'string' ? tape.query : '', tape: { ticks: tape.ticks, tape: tape.tape, sample: tape.sample },
-      rate: Number(check.rate || game.slot.dataset.rate || 1), paused: game.paused, proof: check.proof === true });
+      rate: Number(check.rate || game.slot.dataset.rate || 1), paused: game.paused, proof: check.proof === true }, '*', pictures);
+    src.media = {};
   }
 
   window.addEventListener('message', event => {
@@ -177,6 +206,7 @@
     else if ((m.t === 'takeover' || m.t === 'escape') && document.activeElement !== game.frame) return;
     else if (m.t === 'takeover' || m.t === 'resumed') {
       game.live = true;
+      fetchSounds(game);
       if (game.pad) game.pad.hidden = false;
       game.paused = false;
       for (const other of games) if (other !== game && !other.paused) pauseGame(other);

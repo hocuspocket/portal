@@ -34,6 +34,8 @@ jobs:
           COMMIT_TIME="$(git show -s --format=%ct "$COMMIT")"
           export COMMIT_TIME
           bash tools/build-release.sh
+      - name: The pinned games from other repositories, for the checks and the cards
+        run: bash tools/fetch-sources.sh
       - run: npm test
       - name: Record both hashes
         id: hashes
@@ -75,6 +77,8 @@ jobs:
           printf '%s  delivery/portal.tar.gz\n%s  delivery/manifest.json\n' "$ARCHIVE_SHA256" "$MANIFEST_SHA256" | sha256sum --check --strict
       - run: npm ci --ignore-scripts
       - run: npx --no-install playwright install --with-deps chromium
+      - name: The pinned games from other repositories, for the checks and the cards
+        run: bash tools/fetch-sources.sh
       - run: node tools/check-release.js delivery
       - run: npm run test:browser -- delivery
 
