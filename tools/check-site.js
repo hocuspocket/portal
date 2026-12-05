@@ -87,8 +87,8 @@ function onlyOurHosts(log, what) {
 // Each game's tape, played in the sealed frame, must reach the sums in its golden file. A game that
 // draws straight to the browser's canvas has no console picture: its tape must play through clean.
 async function replay(browser, files) {
-  for (const id of Object.keys(pin.games)) {
-    const dir = sources.dirOf(pin, id), SG = require(path.join(dir, 'tools/sim-common.js'));
+  // One pass of a game's tape in the sealed frame, at the check's rate: what the frame proved.
+  async function prove(id) {
     const { context, page, errors } = await open(browser, files, rawGames(), { init: () => {
       window.__HOCUS_CHECK = { rate: 240, proof: true };
       window.addEventListener('hocus:proof', event => { window.__proof = event.detail; });
@@ -98,31 +98,39 @@ async function replay(browser, files) {
       try { await page.waitForFunction(() => window.__proof, null, { timeout: 120000 }); } catch (e) {
         throw new Error(id + ': no proof from the sealed frame. Player: ' + JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('.screen[data-game]'), el => window.HocusHost && window.HocusHost.state(el.id))).catch(() => null)) + '. Page: ' + errors.join(' | '));
       }
-      const got = await page.evaluate(() => window.__proof);
-      const tape = JSON.parse(sources.read(pin, id, 'tape.json'));
-      if (sources.isCanvas(pin, id)) {
-        assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
-        assert(got.rgba.some((v, i) => i % 4 !== 3 && v !== got.rgba[i % 4]), id + ': the canvas shows a picture');
-        assert.deepEqual(errors, [], id + ': errors on the page');
-        console.log('ok ' + id + ' in the sealed frame: its tape of ' + tape.ticks + ' ticks plays through on the canvas without an error');
-        continue;
-      }
-      const golden = JSON.parse(fs.readFileSync(path.join(dir, 'games', id, 'golden.json')));
-      assert.deepEqual(got.pix, golden.pix, id + ': golden pixel samples');
-      assert.equal(got.roll, golden.pixRoll, id + ': golden pixel roll');
-      assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
-      const inst = SG.boot({ scripts: sources.scriptsOf(pin, id), base: 'games/' + id + '/', name: id },
-        Object.fromEntries(new URLSearchParams(tape.query)), { text: true });
-      SG.run(inst, tape.ticks, tape.tape, 1);
-      const final = SG.hashFB(inst), fb = inst.emu.fb(), pal = inst.palette();
-      assert.equal(got.hash, final, id + ': final indexed picture');
-      for (let i = 0; i < fb.length; i++) {
-        for (let c = 0; c < 3; c++) assert.equal(got.rgba[i * 4 + c], pal[fb[i] * 3 + c], id + ': canvas colour at ' + i);
-        assert.equal(got.rgba[i * 4 + 3], 255);
-      }
-      assert.deepEqual(errors, [], id + ': errors on the page');
-      console.log('ok ' + id + ' in the sealed frame: golden pixel roll ' + golden.pixRoll + ', frame ' + got.roll + '; final picture ' + final + ', frame ' + got.hash + '; every sample and canvas colour agrees');
+      return { got: await page.evaluate(() => window.__proof), errors };
     } finally { await shut(context); }
+  }
+  for (const id of Object.keys(pin.games)) {
+    const dir = sources.dirOf(pin, id), SG = require(path.join(dir, 'tools/sim-common.js'));
+    const { got, errors } = await prove(id);
+    const tape = JSON.parse(sources.read(pin, id, 'tape.json'));
+    if (sources.isCanvas(pin, id)) {
+      assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
+      assert(got.rgba.some((v, i) => i % 4 !== 3 && v !== got.rgba[i % 4]), id + ': the canvas shows a picture');
+      assert.deepEqual(errors, [], id + ': errors on the page');
+      // The frame seeds the game's Math.random from the tape's query, so a second pass draws the same last picture.
+      const again = await prove(id);
+      assert.deepEqual(again.errors, [], id + ': errors on the page, second pass');
+      assert(again.got.rgba.length === got.rgba.length && again.got.rgba.every((v, i) => v === got.rgba[i]), id + ': a second pass of the tape ends on another picture');
+      console.log('ok ' + id + ' in the sealed frame: its tape of ' + tape.ticks + ' ticks plays through on the canvas without an error, and twice to the same last picture');
+      continue;
+    }
+    const golden = JSON.parse(fs.readFileSync(path.join(dir, 'games', id, 'golden.json')));
+    assert.deepEqual(got.pix, golden.pix, id + ': golden pixel samples');
+    assert.equal(got.roll, golden.pixRoll, id + ': golden pixel roll');
+    assert.equal(got.audio.context, 'none', id + ': no audio graph during the tape');
+    const inst = SG.boot({ scripts: sources.scriptsOf(pin, id), base: 'games/' + id + '/', name: id },
+      Object.fromEntries(new URLSearchParams(tape.query)), { text: true });
+    SG.run(inst, tape.ticks, tape.tape, 1);
+    const final = SG.hashFB(inst), fb = inst.emu.fb(), pal = inst.palette();
+    assert.equal(got.hash, final, id + ': final indexed picture');
+    for (let i = 0; i < fb.length; i++) {
+      for (let c = 0; c < 3; c++) assert.equal(got.rgba[i * 4 + c], pal[fb[i] * 3 + c], id + ': canvas colour at ' + i);
+      assert.equal(got.rgba[i * 4 + 3], 255);
+    }
+    assert.deepEqual(errors, [], id + ': errors on the page');
+    console.log('ok ' + id + ' in the sealed frame: golden pixel roll ' + golden.pixRoll + ', frame ' + got.roll + '; final picture ' + final + ', frame ' + got.hash + '; every sample and canvas colour agrees');
   }
 }
 

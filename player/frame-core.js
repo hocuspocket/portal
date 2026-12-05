@@ -158,6 +158,21 @@ function addMedia(files) {
   }
 }
 
+/* The game's Math: the browser's, except that random() is the console's xorshift32 (con_seed,
+ * con_next), seeded from seed=N in the tape's query (0, or none, is the console's default).
+ * A game built on the console shim never calls it; a game that draws to the canvas itself
+ * (Red Tape, Shoebox) does, and with it a tape plays the same here as in its repository's sim.
+ * Made afresh at every boot, so each pass of the tape starts from the same numbers. */
+function seededMath(query) {
+  const arg = /(?:^|&)seed=(\d{1,10})(?:&|$)/.exec(query || '');
+  let s = arg ? Number(arg[1]) >>> 0 : 0;
+  if (s === 0) s = 0x9E3779B9;
+  const M = Object.create(null);
+  for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k];
+  M.random = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  return Object.freeze(M);
+}
+
 function start(message) {
   const o = checked(message);
   unplug();
@@ -165,7 +180,7 @@ function start(message) {
   for (const rel of o.expect) media.expect.add(rel);
   addMedia(message.media);
   // The game's own source. It sees the console (HOCUS, ROM) and whatever the frame can reach, which is nothing.
-  const cartridge = new Function('window', 'location', 'localStorage', 'HOCUS', 'ROM', '"use strict";\n' +
+  const cartridge = new Function('window', 'location', 'localStorage', 'HOCUS', 'ROM', 'Math', '"use strict";\n' +
     o.before.concat([o.assets, o.game], o.after).join('\n'));
   canvas.style.imageRendering = 'pixelated';
   const ctx = canvas.getContext('2d', { alpha: false });
@@ -194,7 +209,7 @@ function start(message) {
     if (audioContext) scope.AudioContext = function () { return audioContext; };
     const place = { search: '?dev&' + o.query }, store = { getItem() { return null; }, setItem() {} };
     SHIM(scope, place, store);
-    cartridge(scope, place, store, scope.HOCUS, scope.ROM);
+    cartridge(scope, place, store, scope.HOCUS, scope.ROM, seededMath(o.query));
     if (!def) throw new Error('The game did not register itself');
     media.base = typeof def.base === 'string' ? def.base : '';
     emu = scope.HOCUS.emu;
