@@ -41,6 +41,7 @@
         "console_spec": 1
       },
       "help": "Left and right move the wand. A launches a spark. Hold B to move faster.",
+      "card": 3600,
       "files": {
         "assets.js": "6530ddd01735fe708d9603eca9995a85e48b68d511a930329a1705b32ee8a008",
         "cart.json": "46353997b80b3f17a329fd4f70060c260c7dc9deb3f51488048140cb6295001f",
@@ -179,6 +180,7 @@
         "console_spec": 1
       },
       "help": "Steer with the D-pad. A drives, B brakes and C claims a pickup. Every lap banks business miles at the approved rate.",
+      "card": 1500,
       "files": {
         "assets.js": "3f38d118eaa10f8e200de66e5122f932f0873b931e370edd7e08544a1eed0760",
         "cart.json": "07832aa52a385c3dff3651ff90aa30dd5686b3dc69d8fdbe793a252fd18ca44a",
