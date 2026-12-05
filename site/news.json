@@ -1,5 +1,18 @@
 [
   {
+    "id": "the-console-draws-while-it-pushes",
+    "date": "2026-12-05",
+    "title": "The console draws while it pushes",
+    "text": [
+      "A frame on the console used to cost its drawing plus its trip to the screen, about 31 ms for a full screen over the display's cable. Now one core sends the last frame while the other draws the next, so a frame costs whichever takes longer. The firmware is also built with the compiler's full optimisation now; it had been built for debugging.",
+      "Measured on an ES3N28P: Tax Patrol in flight went from 20 to 23 frames a second to 29 to 37, Ledger-on-Sea on the move from 22 to 24 to 29 to 31, and Red Tape's celebrations from 22 to 25 to 29 to 33. Red Tape's drawing takes a median 6.7 ms a frame, down from 11.7."
+    ],
+    "links": [
+      { "href": "https://github.com/hocuspocket/arcade/blob/main/firmware/README.md", "text": "The firmware's numbers" },
+      { "href": "/games/tax-patrol/", "text": "Play Tax Patrol" }
+    ]
+  },
+  {
     "id": "red-tape-paintings-on-the-console",
     "date": "2026-12-05",
     "title": "Red Tape's paintings on the console",
