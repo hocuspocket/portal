@@ -1,7 +1,7 @@
 {
   "repository": "hocuspocket/starter-esp32-s3",
-  "release": "v0.2.0",
-  "commit": "d03b0f189dc09b4494aacc6fe6faf26e5b92822d7fe12a58bd8306986136f0d5",
+  "release": "v0.3.1",
+  "commit": "2fc6cdea7fd63a36e1535fec6162542c212ac854a30aa8c99789f8007faa3ee5",
   "boards": {
     "es3n28p": {
       "name": "Hocus Pocket es3n28p",
@@ -21,8 +21,8 @@
         {
           "file": "hocuspocket.bin",
           "offset": 65536,
-          "sha256": "287cfeb66478b285c41b45aba0dbb6ede8b7160fb5fb8f03bd037fbd0fdb7a18",
-          "bytes": 783984
+          "sha256": "5130eec551fa96d377f36d50aafa56db840cc98c20ef69e72facdf9fc8b692d2",
+          "bytes": 788944
         }
       ]
     },
@@ -44,8 +44,8 @@
         {
           "file": "hocuspocket.bin",
           "offset": 65536,
-          "sha256": "4daa4c16ad843f6d351b362ca2b544acceb4288468e1b70de00cb3e443fdf59e",
-          "bytes": 610192
+          "sha256": "fefdc6fc496eb78cfa71e64c5f0ab95a2ba3717953c0fb5c8fc9bade2815e47b",
+          "bytes": 615120
         }
       ]
     }

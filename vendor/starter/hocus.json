@@ -6,10 +6,11 @@
     "devkitc"
   ],
   "console_spec": 1,
-  "starter_version": "0.2.0",
+  "starter_version": "0.3.1",
   "carts": [
     "scarf-trick",
-    "curtain-call"
+    "curtain-call",
+    "encore"
   ],
-  "console_digest": "ed061c716dfcf0e0c381e12bf230073706eb99ac80506d0ede3bbb25f36c2ebe"
+  "console_digest": "bf7d8d29f8c5ba8c35d78cf5ec57c2d360d4581a08d28c512a1c35454962b172"
 }

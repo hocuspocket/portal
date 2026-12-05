@@ -1,5 +1,31 @@
 [
   {
+    "id": "encore-and-starter-v0-3-1",
+    "date": "2026-12-05",
+    "title": "Encore, and the starter's v0.3.1",
+    "text": [
+      "Encore is the starter's third game: Curtain Call with a chain. Silks broken before the spark comes back to the wand make a chain, the second scoring double, the third triple, up to five times, and every new wall has a new shape: an arch, a checkerboard, a pyramid or a full wall.",
+      "The starter has now run on a board. Flashed to an ES3N28P, its menu, Scarf Trick's title and the whole of Scarf Trick's tape matched the emulator, pixel for pixel. The install page now writes v0.3.1, with Encore on the console's menu."
+    ],
+    "links": [
+      { "href": "/games/encore/", "text": "Play Encore" },
+      { "href": "https://github.com/hocuspocket/starter-esp32-s3/releases/tag/v0.3.1", "text": "Release v0.3.1" }
+    ]
+  },
+  {
+    "id": "a-press-page",
+    "date": "2026-12-05",
+    "title": "A press page, and Red Tape's story on the console",
+    "text": [
+      "The press page has each game's picture, its credits, a line to credit it with, and what its licence lets you do. The pictures are 1200 by 630 pixels and show the game in play.",
+      "In the arcade's firmware, Red Tape now has the story the browser has: the panels before each season, the season card, the celebration and the ending. On the console the panels show the street itself for now; the paintings come next."
+    ],
+    "links": [
+      { "href": "/press/", "text": "The press page" },
+      { "href": "https://github.com/hocuspocket/arcade", "text": "The arcade on GitHub" }
+    ]
+  },
+  {
     "id": "red-tape-and-shoebox-replays",
     "date": "2026-12-05",
     "title": "Red Tape and Shoebox play the same run every time",

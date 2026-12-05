@@ -1,6 +1,6 @@
 {
   "repository": "hocuspocket/starter-esp32-s3",
-  "commit": "d03b0f189dc09b4494aacc6fe6faf26e5b92822d7fe12a58bd8306986136f0d5",
+  "commit": "2fc6cdea7fd63a36e1535fec6162542c212ac854a30aa8c99789f8007faa3ee5",
   "featured": "scarf-trick",
   "games": {
     "scarf-trick": {
@@ -18,13 +18,13 @@
         "console_spec": 1
       },
       "help": "Steer the rabbit with the D-pad. Each star makes the scarf longer and adds to the pot. Dive into the hat to bank the pot. Keep off the curtain and off your own scarf.",
-      "card": 2400,
       "files": {
         "assets.js": "e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43",
         "cart.json": "251db808cdab16109f89201338d6451efe56524bfd36b6e2951005d61e057bb7",
         "game.js": "41db7af63f04b67f583850aba781b9be4731ab191f194bf9e542048f3b10a10a",
         "tape.json": "d58b19e7847a510f5df3406354bc2b2a51a9c4a623537b53db40fef9ee3033a4"
-      }
+      },
+      "card": 2400
     },
     "curtain-call": {
       "cart": {
@@ -41,17 +41,40 @@
         "console_spec": 1
       },
       "help": "Left and right move the wand. A launches a spark. Hold B to move faster.",
-      "card": 3600,
       "files": {
         "assets.js": "6530ddd01735fe708d9603eca9995a85e48b68d511a930329a1705b32ee8a008",
         "cart.json": "46353997b80b3f17a329fd4f70060c260c7dc9deb3f51488048140cb6295001f",
         "game.js": "69516e14bbc338afac691ea6b3f4de23d06ae8bc9a4285fec106ccf065ae7269",
         "tape.json": "01e37c38738585a17f41731bd49ec98693a927e584a8a2507ccc4fd5c6a6e1e3"
+      },
+      "card": 3600
+    },
+    "encore": {
+      "cart": {
+        "id": "encore",
+        "title": "ENCORE",
+        "tagline": "Chain the silks, wall after wall",
+        "by": [
+          "komsky"
+        ],
+        "made_with": [
+          "Claude Sonnet (Anthropic), in Claude Code, for Curtain Call, which it is built on",
+          "Claude Opus (Anthropic), in Claude Code, for the chain bonus and the wall shapes"
+        ],
+        "license": "MIT-0",
+        "console_spec": 1
+      },
+      "help": "Left and right move the wand. A launches a spark. Hold B to move faster. Silks broken before the spark comes back to the wand make a chain: the second scores double, the third triple, up to five times.",
+      "files": {
+        "assets.js": "fdbc6b6ef522460aef05e5c4dfd34561d19ca50303a165f21f52a9d35e92b4af",
+        "cart.json": "b2b2ddf35cdafaefec2150c8b3e4c678069fbcdb21ed3c8b3007f9b49d9d7ce4",
+        "game.js": "d90bf3c2e76696804d45928a24e928a28599964d29dadbfe980bbd3a40be4c57",
+        "tape.json": "f5afce9cae2d52da4ae50255aac4bf32bfdb4672244d9cdf9fdd19db2521da8b"
       }
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -121,7 +144,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -165,7 +188,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -180,17 +203,17 @@
         "console_spec": 1
       },
       "help": "Steer with the D-pad. A drives, B brakes and C claims a pickup. Every lap banks business miles at the approved rate.",
-      "card": 1500,
       "files": {
         "assets.js": "3f38d118eaa10f8e200de66e5122f932f0873b931e370edd7e08544a1eed0760",
         "cart.json": "07832aa52a385c3dff3651ff90aa30dd5686b3dc69d8fdbe793a252fd18ca44a",
         "game.js": "940f5db5b58f5999e07545e0235e553fc7cade2ad698b4e9ed8b800af72741ae",
         "tape.json": "9ac51e358b8dd79a3ac8256a8945e407e2a44afaf87d9bf0068fe1e8fc704081"
-      }
+      },
+      "card": 1500
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -229,7 +252,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -377,7 +400,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -409,7 +432,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -433,7 +456,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
+      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",
