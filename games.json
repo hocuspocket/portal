@@ -74,7 +74,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -118,7 +118,7 @@
       "help": "Walk the High Street with the D-pad. A hits, B jumps, and C serves a knocked-down agent their return before they get up. File eighteen returns before 31 January.",
       "files": {
         "cart.json": "cd6e1b188929fc5198acafccd4be548c1afc5f22c8a983785ed13661b30a9571",
-        "game.js": "bb4863c7f53cd8018c3a2e6d3ea563aca29d2c41622fb8cfbd064a083ec2b266",
+        "game.js": "226c41d930b57c4ff8b5db92807baf961600dbbd58f74906f3d0384e8f757e43",
         "tape.json": "26e1fd67120bcd206e477ebee36e149e59e112c3cb570d7db524c06733690308",
         "audio/sfx.js": "fe065b2fb730b504a47fe4bdacb1e0ac199925909f20bc9090311f21116e4946",
         "story.js": "e34d58d1d13dfe36e57ba0ed0656da7e76259688eac7b5469efe0e2dcf972882",
@@ -140,11 +140,12 @@
         "img/story/l4a.png": "56dcc9ab41e1320aacc92075386dfb74292d58f9353dbf3204c959d2b3658e89",
         "img/story/l4b.png": "91ab264d18e16fc9ed0b0880be09423cbbaa6a6b7e851a1cf0ca74746106ff87"
       },
-      "canvas": true
+      "canvas": true,
+      "card": 1800
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -188,7 +189,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -213,7 +214,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -252,7 +253,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -400,7 +401,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -432,7 +433,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -456,7 +457,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "219c696adebb2fb8fd740e35bd312c77d43090ec",
+      "commit": "c2b3340c68ca77fb7a79d0b9f0358675110d3550",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",
