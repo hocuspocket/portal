@@ -57,6 +57,9 @@ for g in manifest['carts']:
              'files': {n: hashlib.sha256((folder / n).read_bytes()).hexdigest() for n in names}}
     if g in canvas:
         entry['canvas'] = True
+    # The tick its share picture shows, where a person chose one (tools/build-cards.js).
+    if 'card' in old:
+        entry['card'] = old['card']
     games[g] = entry
 pin['games'] = games
 pin_path.write_text(json.dumps(pin, indent=2, ensure_ascii=False) + '\n')

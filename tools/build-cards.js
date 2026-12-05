@@ -9,7 +9,7 @@
  *   node tools/build-cards.js           write site/cards/<id>.png
  *   node tools/build-cards.js --check   make them again and refuse any card that differs
  *
- * A card shows the middle of the game's tape. The pictures are committed, so the
+ * A card shows the middle of the game's tape, or the tick games.json names as its "card". The pictures are committed, so the
  * site's build needs no game; npm test runs --check, so a card that does not come
  * from the pinned game cannot pass. */
 const fs = require('node:fs');
@@ -51,10 +51,16 @@ if (wrong.length) {
 }
 const clipOf = id => require(path.join(sources.dirOf(pin, id), 'tools/clip.js'));
 
-// The tick a card shows: the middle of the tape, on an even tick, which the clip tool keeps.
+// The tick a card shows: the one games.json names for the game (its "card"), or the middle of the
+// tape; always an even tick inside the tape, which the clip tool keeps.
 function tickOf(id) {
-  const tape = JSON.parse(sources.read(pin, id, 'tape.json'));
-  return Math.floor(tape.ticks / 4) * 2;
+  const tape = JSON.parse(sources.read(pin, id, 'tape.json')), chosen = pin.games[id].card;
+  if (chosen === undefined) return Math.floor(tape.ticks / 4) * 2;
+  if (!Number.isInteger(chosen) || chosen < 0 || chosen >= tape.ticks || chosen % 2) {
+    console.error('games.json: the card tick of ' + id + ' must be an even tick inside its tape of ' + tape.ticks + ', not ' + JSON.stringify(chosen));
+    process.exit(1);
+  }
+  return chosen;
 }
 
 function make(id, file) {

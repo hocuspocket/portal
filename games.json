@@ -18,6 +18,7 @@
         "console_spec": 1
       },
       "help": "Steer the rabbit with the D-pad. Each star makes the scarf longer and adds to the pot. Dive into the hat to bank the pot. Keep off the curtain and off your own scarf.",
+      "card": 2400,
       "files": {
         "assets.js": "e9e5fdde459b795d7b190c8e7a0225e7681e48f9d0c6138df2d87847a085ca43",
         "cart.json": "251db808cdab16109f89201338d6451efe56524bfd36b6e2951005d61e057bb7",
@@ -49,7 +50,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -119,7 +120,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -163,7 +164,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -187,7 +188,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -226,7 +227,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -374,7 +375,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -406,7 +407,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -430,7 +431,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "3c3f7214de7d5ec8ce1b562c955ab3c2ffc89c24",
+      "commit": "6fca5371c5e1fe7b133079b7dd1666ab6584e615",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",

@@ -70,6 +70,9 @@ for g in carts:
         'help': old.get('games', {}).get(g, {}).get('help', ''),
         'files': {n: hashlib.sha256((src / 'games' / g / n).read_bytes()).hexdigest() for n in GAME_FILES},
     }
+    # The tick its share picture shows, where a person chose one (tools/build-cards.js).
+    if 'card' in old.get('games', {}).get(g, {}):
+        pin['games'][g]['card'] = old['games'][g]['card']
 # Games pinned from other repositories (tools/sync-arcade.sh) are kept as they are.
 for g, entry in old.get('games', {}).items():
     if entry.get('repository') and g not in pin['games']:

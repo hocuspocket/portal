@@ -33,3 +33,15 @@ for (const [file, why] of [['games/scarf-trick/tape.json', 'games.json'], ['tool
     assert.doesNotMatch(r.stderr, /ran/);
   });
 }
+
+for (const tick of [2401, -2, 999999, '2400']) {
+  test('a card tick of ' + JSON.stringify(tick) + ' in games.json is refused', t => {
+    const r = copy(t, dir => {
+      const file = path.join(dir, 'games.json'), pin = JSON.parse(fs.readFileSync(file, 'utf8'));
+      pin.games['scarf-trick'].card = tick;
+      fs.writeFileSync(file, JSON.stringify(pin));
+    });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the card tick of scarf-trick must be an even tick inside its tape/);
+  });
+}
