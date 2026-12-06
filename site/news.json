@@ -1,5 +1,20 @@
 [
   {
+    "id": "dusk-filings-and-a-hard-mode",
+    "date": "2026-12-06",
+    "title": "Set pieces, dusk filings and a hard mode",
+    "text": [
+      "Tax Patrol has a hard mode, a tally for the week and a stick that bites sooner. Speed streaks start the moment the burner bites, the horizon lifts in a dive so the jet stands out against the ground, and a day filed in its last second of light gets a DUSK FILING banner.",
+      "Ledger-on-Sea has a wet third year and a second collector in the fourth. Paper Storm's filed end bosses now leave the field, the third quarter pays a tally at last, the rocket warns you before it fires, and every clear card gives you a rank.",
+      "Goal Seek eases you through its first three rounds and sharpens over the last four. It teaches tackling the first time the other side has the ball, and every foul names the offence and shows the card."
+    ],
+    "links": [
+      { "href": "/games/tax-patrol/", "text": "Play Tax Patrol" },
+      { "href": "/games/goal-seek/", "text": "Play Goal Seek" },
+      { "href": "/games/ledger-on-sea/", "text": "Play Ledger-on-Sea" }
+    ]
+  },
+  {
     "id": "seven-games-made-more-fun-to-play",
     "date": "2026-12-06",
     "title": "Seven games made more fun to play",
