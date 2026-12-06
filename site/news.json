@@ -1,5 +1,19 @@
 [
   {
+    "id": "free-kicks-corners-and-a-fairer-first-year",
+    "date": "2026-12-06",
+    "title": "Free kicks, corners and a fairer first year",
+    "text": [
+      "Goal Seek has set pieces. A foul gives a free kick where it happened, and from range your captain can curl one in from wide of the post while the keeper stays on his line. Corners let you aim high or low, near post or far. After each league week a banner tells you where you stand and which way you moved, the table shows your last five results and your top scorer, and a season won ends on a shelf of cups.",
+      "Shoebox's first year is easier to learn: the Assessor keeps an even pace in year one. When he leaves his desk to hunt, a red mark blinks over him and he buzzes, so you see him coming. A sting plays as the surcharge bites, and a cleared year gets a flourish.",
+      "Paper Storm's steel bosses open up more often, and a bell rings when they do. Its tips now arrive in the first quarter, and in the second tax year some of the enemies aim at you."
+    ],
+    "links": [
+      { "href": "/games/goal-seek/", "text": "Play Goal Seek" },
+      { "href": "/games/shoebox/", "text": "Play Shoebox" }
+    ]
+  },
+  {
     "id": "paper-storms-second-tax-year",
     "date": "2026-12-06",
     "title": "Paper Storm's second tax year",

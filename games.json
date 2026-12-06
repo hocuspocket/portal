@@ -74,7 +74,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -145,7 +145,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -175,9 +175,9 @@
       },
       "help": "Fly the drone with the D-pad and file the schemes in each wave. A is the gun; B, C and D are DISCLOSE, FREEZE and CHARGE. Every quarter ends in a boss.",
       "files": {
-        "assets.js": "174204765abb92277783d1c0c898dc79b5bd7c7d5e1b3c8abde394ecf1c547aa",
+        "assets.js": "be2ac3fc3d2295825ef60f64b7c558dd3897838f203f2721ac72d5b5cc910477",
         "cart.json": "82914c085268c92c1fd42d6e90becdea966688e798515e7ee974be5e853b4ace",
-        "game.js": "93ae887da4e228cf47cce31c3569d392ba3ece0a1054583962735fade86e719a",
+        "game.js": "928a9e9b0e6ffe4b939840641e73ce93384ea20642c655a71e11b168800cae7a",
         "tape.json": "db758f22ef8a0fb53556ade6fcac49ac41b13a3887c5c54a0fa4ff37e232f3e1",
         "banks/stage-1.js": "c8cea865283e57ad20d2218a60eddc3e910c06066e30a727220f6e31378807eb",
         "banks/stage-2.js": "5ac9d8af5f5835552b8ad677b0e6d48650fb656acc5d632887fd5f9d379ad5c5",
@@ -189,7 +189,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -214,7 +214,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -253,7 +253,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -401,7 +401,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -425,7 +425,7 @@
       "help": "Steer through the office with the D-pad and collect every receipt. A deduction certificate lets you chase the four inspectors for a few seconds.",
       "files": {
         "cart.json": "aaf2e0d3832092ca196166537558c3824dc65e7b6af09667eca3391cfde3fe70",
-        "game.js": "0c22f2974d05694ffe2f5e93701997157a15fa9b3ec05718e129e8eb57dec59e",
+        "game.js": "35f197f4b18406e62440645ee9051a1760d9e9408c2872eac45f4e315f89998b",
         "tape.json": "2c03a687dc944a264e6aaa2d765acb1ea3519d59fed22f7ef8b58d8f6dcec550",
         "audio/theme.mp3": "5f5097fa62fd052cae82abca081faf4a70f498548c90050c574d55c8e7590eb1"
       },
@@ -433,7 +433,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -457,7 +457,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
+      "commit": "33d3339e131676c8d014c49a6ff9efc67a82d5bc",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",
@@ -475,7 +475,7 @@
       "files": {
         "assets.js": "522347f6c9e0c4e11311e1da3d35621b81a67ce242bf536a346928902dcd0d07",
         "cart.json": "db6ead92c46effbf5a65287d2c0ee727008e3e093e38e593ad4bd09fae8cbc22",
-        "game.js": "0d2e5d054e62ea0a2d52813d7fd71a9707760ac3c3e02b801ea725aedbdc806f",
+        "game.js": "22a6942a5478226b7ddc8fe78a7b97a290fca861673ffc825fe3db47f9c5ac48",
         "tape.json": "2ba8c0685c5b1f079cc820f67dda7e0ee5cce81f31d1d608270b3fd738f0844d"
       }
     }
