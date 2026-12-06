@@ -1,5 +1,19 @@
 [
   {
+    "id": "paper-storms-second-tax-year",
+    "date": "2026-12-06",
+    "title": "Paper Storm's second tax year",
+    "text": [
+      "Win Paper Storm once and a second tax year opens on the title. The same four quarters come back with faster bullets, an extra enemy in most waves, waves that arrive from the other side and bosses that lose their temper at half health. The bosses turn purple, the score counts double and the year keeps ranks of its own.",
+      "The first year teaches as you go: the first time the beam, an excuse, a freeze or a charge would help, a line tells you how, once. Each quarter keeps your best rank on the title, and when a run ends the card tells you how close you came. Chains now ring a higher bell with every filing, so you can hear one building without looking at the corner of the screen.",
+      "Red Tape's first wave is gentler, and on your first season it shows you how it works: hit an agent three times, then serve him while he is down. The Compliance Officer now guards against punches, so jump kicks and grabs earn their place."
+    ],
+    "links": [
+      { "href": "/games/paper-storm/", "text": "Play Paper Storm" },
+      { "href": "/games/red-tape/", "text": "Play Red Tape" }
+    ]
+  },
+  {
     "id": "dusk-filings-and-a-hard-mode",
     "date": "2026-12-06",
     "title": "Set pieces, dusk filings and a hard mode",

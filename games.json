@@ -74,7 +74,7 @@
     },
     "red-tape": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "red-tape",
         "title": "RED TAPE",
@@ -118,7 +118,7 @@
       "help": "Walk the High Street with the D-pad. A hits, B jumps, and C serves a knocked-down agent their return before they get up. File eighteen returns before 31 January.",
       "files": {
         "cart.json": "cd6e1b188929fc5198acafccd4be548c1afc5f22c8a983785ed13661b30a9571",
-        "game.js": "6e9d873698e38bdaf38060c9759c9e3f8cdb35959b354b2037595502bda9e638",
+        "game.js": "e4e74d0fbb9d7b40f46dfed12d259c862d1176322713c4e4a8661a97452d770d",
         "tape.json": "26e1fd67120bcd206e477ebee36e149e59e112c3cb570d7db524c06733690308",
         "audio/sfx.js": "fe065b2fb730b504a47fe4bdacb1e0ac199925909f20bc9090311f21116e4946",
         "story.js": "e34d58d1d13dfe36e57ba0ed0656da7e76259688eac7b5469efe0e2dcf972882",
@@ -145,7 +145,7 @@
     },
     "paper-storm": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "paper-storm",
         "title": "PAPER STORM",
@@ -175,9 +175,9 @@
       },
       "help": "Fly the drone with the D-pad and file the schemes in each wave. A is the gun; B, C and D are DISCLOSE, FREEZE and CHARGE. Every quarter ends in a boss.",
       "files": {
-        "assets.js": "c4e2a2450506d6a26f61cf18f3d9028de8c76438d87aea43b7f99a6418016566",
+        "assets.js": "174204765abb92277783d1c0c898dc79b5bd7c7d5e1b3c8abde394ecf1c547aa",
         "cart.json": "82914c085268c92c1fd42d6e90becdea966688e798515e7ee974be5e853b4ace",
-        "game.js": "5ab5aa8f69bca5f90d3a96ca083fe977a88efa4a03997c28f34e7a8e9a621dd7",
+        "game.js": "93ae887da4e228cf47cce31c3569d392ba3ece0a1054583962735fade86e719a",
         "tape.json": "db758f22ef8a0fb53556ade6fcac49ac41b13a3887c5c54a0fa4ff37e232f3e1",
         "banks/stage-1.js": "c8cea865283e57ad20d2218a60eddc3e910c06066e30a727220f6e31378807eb",
         "banks/stage-2.js": "5ac9d8af5f5835552b8ad677b0e6d48650fb656acc5d632887fd5f9d379ad5c5",
@@ -189,7 +189,7 @@
     },
     "mileage": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "mileage",
         "title": "MILEAGE ALLOWANCE",
@@ -214,7 +214,7 @@
     },
     "tax-patrol": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "tax-patrol",
         "title": "TAX PATROL",
@@ -253,7 +253,7 @@
     },
     "final-demand": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "final-demand",
         "title": "FINAL DEMAND",
@@ -401,7 +401,7 @@
     },
     "shoebox": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "shoebox",
         "title": "SHOEBOX",
@@ -433,7 +433,7 @@
     },
     "ledger-on-sea": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "ledger-on-sea",
         "title": "LEDGER-ON-SEA",
@@ -457,7 +457,7 @@
     },
     "goal-seek": {
       "repository": "hocuspocket/arcade",
-      "commit": "1a7e192e1c4170abdac9f8d79eb0c55cdb3abd6b",
+      "commit": "76dcac41dc9d8071b67a6fa82d51c62e9da2e9ac",
       "cart": {
         "id": "goal-seek",
         "title": "GOAL SEEK",
