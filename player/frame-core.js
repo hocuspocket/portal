@@ -266,8 +266,11 @@ function start(message) {
     if (last !== null) debt += Math.min((now - last) / 1000, 0.1) * (tookOver ? 1 : o.rate);
     last = now;
     // A rate changes the number of fixed steps, never the game clock's step size.
+    // At a check's high rate a frame could owe hundreds of steps: stop after a quarter of a
+    // second so the beat still gets through, and leave the rest of the debt for the next frame.
     let steps = 0;
-    try { while (debt >= 1 / 60 && steps++ < 600 && running()) { debt -= 1 / 60; step(); } } catch (error) { fail(error); return; }
+    const until = performance.now() + 250;
+    try { while (debt >= 1 / 60 && steps++ < 600 && performance.now() < until && running()) { debt -= 1 / 60; step(); } } catch (error) { fail(error); return; }
     schedule();
   }
   function unlock() {

@@ -1,5 +1,21 @@
 [
   {
+    "id": "seven-games-made-more-fun-to-play",
+    "date": "2026-12-06",
+    "title": "Seven games made more fun to play",
+    "text": [
+      "Each game had rounds of work aimed at one question: is it fun in the first minute, and does it keep you for the tenth? Every change was played headless, photographed and held by the game's checks, and the console's C still matches the browser.",
+      "Red Tape gives days back for hit streaks and chains of serves. Paper Storm has a busier opening, a chain timer, a capture beam that pays, end bosses that get angry, a rank for every quarter and a saved top three. Mileage Allowance has drift turbo, a timed good start, slipstream and two rivals with habits you can learn. Tax Patrol has chains, rings that buy daylight, bronze, silver and gold for every day, and windy days.",
+      "Shoebox has four inspectors who hunt in their own ways, catch streaks and a second maze. Ledger-on-Sea has errands, passengers, rain and floods, a collector on your tail and a debt to clear by the end of the tax year. Goal Seek passes where you point the stick and eases you into its first match.",
+      "On the console, Paper Storm now runs the same game as the browser, compiled to C, with its art loaded from the SD card."
+    ],
+    "links": [
+      { "href": "/games/paper-storm/", "text": "Play Paper Storm" },
+      { "href": "/games/ledger-on-sea/", "text": "Play Ledger-on-Sea" },
+      { "href": "/games/tax-patrol/", "text": "Play Tax Patrol" }
+    ]
+  },
+  {
     "id": "the-hmrc-roof-and-a-steadier-red-tape",
     "date": "2026-12-05",
     "title": "The HMRC roof, and a steadier Red Tape",
